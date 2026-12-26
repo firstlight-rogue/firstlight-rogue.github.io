@@ -56,7 +56,7 @@ document.addEventListener('click',e=>{
  mode=action;formAuth.reset();$('#accountError').textContent='';
  $('#accountTitle').textContent={login:'Вход',register:'Регистрация',bind:'Установить пароль'}[mode];
  $('#accountSubmit').textContent={login:'Войти',register:'Зарегистрироваться',bind:'Сохранить пароль'}[mode];
- $('#accountHint').textContent=mode==='login'?'Введите данные участника.':(mode==='register'?'Позывной закрепляется навсегда. Допуск назначит владелец. ':'После сохранения вход по ссылке отключится. ')+'Используйте уникальный пароль от 15 символов. Сохраните его в менеджере паролей.';
+ $('#accountHint').textContent=mode==='login'?'Введите данные участника.':(mode==='register'?'Позывной закрепляется за вами до удаления аккаунта. Допуск назначит владелец. ':'После сохранения вход по ссылке отключится. ')+'Используйте уникальный пароль от 15 символов. Сохраните его в менеджере паролей.';
  $('#accountAlias').readOnly=mode==='bind';$('#accountAlias').value=mode==='bind'?me.alias:'';
  $('#accountPass').autocomplete=mode==='login'?'current-password':'new-password';
  $('#repeatLabel').hidden=mode==='login';$('#accountRepeat').required=mode!=='login';boxAuth.showModal()
