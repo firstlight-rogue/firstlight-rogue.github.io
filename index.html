@@ -199,7 +199,27 @@ button.danger:hover{color:#ffd7de;border-color:#ff849e}
 @media(max-width:1000px){.detail{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.detail>.panel:not(.dossier){padding:16px}.fileImages .caseStrip button:first-child:nth-last-child(3){aspect-ratio:1.7}}
 #discordField[hidden]{display:none}.discordHint,.contactLine{display:block;color:#aabed9;font-size:12px;line-height:1.45;overflow-wrap:anywhere;margin-top:5px}
-</style></head><body><div class="gate panel" id="gate"><span class="heroMark" aria-hidden="true"></span><div class="eyebrow">First Light</div><h1>Защищённый терминал</h1><p id="gateMessage">Проверяем связь с архивом…</p><div class="actions"><button type="button" class="primary" data-account="login">Войти</button><button type="button" data-account="register">Регистрация</button><button id="recheck">Повторить подключение</button><button id="clearSession" hidden>Забыть сеанс в этой вкладке</button></div><p><a id="probe" target="_blank" rel="noopener noreferrer">Проверить сервер ↗</a></p><p>Если проверка не открывается, попробуйте другую сеть. Если видите «Сервер доступен», вернитесь сюда и повторите подключение.</p><p>Сведения доступны исключительно утверждённым участникам вымышленной RP-фракции.</p></div><div id="shell" class="shell" hidden><aside><div class="brand"><div class="mark" aria-hidden="true"></div><div><strong>First Light</strong><small>База данных</small></div></div><nav id="nav"></nav><div class="identity"><div id="identity"></div><button data-act="profile">Мой профиль</button><button data-act="refresh">Обновить</button><button id="leave">Выйти</button><button id="ownerLogin" data-account="activate" hidden>Привязать владельца</button></div></aside><main class="main" id="main"></main></div><dialog id="dialog"><div class="sectionhead"><h2 id="modalTitle"></h2><button data-act="cancel">×</button></div><form id="editor"><div class="formfields" id="formFields"></div><div class="actions"><button class="primary" id="save" type="submit">Сохранить</button></div></form></dialog><div id="notice" role="status" hidden></div><dialog id="accountBox" style="max-width:460px"><form id="accountForm"><div class="eyebrow">First Light</div><h2 id="accountTitle"></h2><p id="accountHint"></p>
+
+body:has(#gate:not([hidden])){min-height:100vh;min-height:100dvh;display:grid;align-items:center;padding:18px 12px;background:radial-gradient(ellipse at 50% 20%,#193453,#081327 62%,#060d1b)}
+#gate{margin:auto;width:min(100%,480px);min-width:0;text-align:center;padding:clamp(18px,5vw,36px);background:linear-gradient(155deg,#162b47,#0c192e 75%);box-shadow:0 24px 80px #02071185;border:1px solid #405776;border-radius:16px}
+#gate .heroMark{width:80px;height:80px;margin:0 auto 13px;background-size:contain;background-position:center;background-repeat:no-repeat}
+#gate h1{font-size:clamp(21px,5vw,29px);line-height:1.2;margin:8px 0 23px}
+#gate [hidden],#accountForm [hidden],#gate #accountTitle,#gate #accountCancel,#gate #accountForm>.eyebrow,#accountError:empty{display:none!important}
+#gate #accountForm{text-align:left}
+#accountHint:empty{display:none}#accountHint{margin-top:14px}#accountHint,#diagnosis{font-size:14px;color:#b9c9de}
+#gate #accountSubmit{width:100%;margin-top:10px}
+#accountForm .field{margin-top:13px}
+#entryTabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:#071429;border:1px solid #354c6a;border-radius:10px}
+#entryTabs button{background:transparent;color:#bfd0e4;border:1px solid transparent;padding:8px 3px;border-radius:6px;min-width:0;font-size:14px}
+#entryTabs button[aria-pressed=true]{color:#09162a;background:linear-gradient(120deg,#aebfd8,#eff6ff,#b9cee8);font-weight:700}
+#entryOwner{margin-top:12px;background:none;border:0;color:#ccdef4;font-size:13px}
+.unitTabs button[data-id=alpha]{--base:#08483b;--edge:#30997c}
+.unitTabs button[data-id=horizon]{--base:#103d80;--edge:#3976ce}
+.unitTabs button[data-id=vector]{--base:#48245f;--edge:#9660bb}
+.unitTabs button[data-act=switchUnit]{background:linear-gradient(130deg,#ffffff0a,transparent),var(--base);color:#fff;border:1px solid var(--edge);text-shadow:none}
+.unitTabs button[data-act=switchUnit].primary{outline:2px solid #edf5ff;outline-offset:1px}
+.unitTabs button[data-act=switchUnit]:hover{filter:brightness(1.24)}
+</style></head><body><div class="gate panel" id="gate"><span class="heroMark" aria-hidden="true"></span><div class="eyebrow">First Light</div><h1>Защищённый терминал</h1><div id="entryTabs" role="group" aria-label="Доступ к архиву"><button type="button" data-account="login">Вход</button><button type="button" data-account="register">Регистрация</button></div><div id="entryBody"></div><button id="entryOwner" data-account="activate" hidden>Привязать владельца</button><div id="diagnosis" hidden><p id="gateMessage" role="alert"></p><div class="actions"><button id="recheck">Повторить подключение</button><button id="clearSession" hidden>Забыть сеанс в этой вкладке</button></div><p><a id="probe" target="_blank" rel="noopener noreferrer">Проверить сервер ↗</a></p><p>Если проверка не открывается, попробуйте другую сеть. Если видите «Сервер доступен», вернитесь сюда и повторите подключение.</p></div></div><div id="shell" class="shell" hidden><aside><div class="brand"><div class="mark" aria-hidden="true"></div><div><strong>First Light</strong><small>База данных</small></div></div><nav id="nav"></nav><div class="identity"><div id="identity"></div><button data-act="profile">Мой профиль</button><button data-act="refresh">Обновить</button><button id="leave">Выйти</button><button id="ownerLogin" data-account="activate" hidden>Привязать владельца</button></div></aside><main class="main" id="main"></main></div><dialog id="dialog"><div class="sectionhead"><h2 id="modalTitle"></h2><button data-act="cancel">×</button></div><form id="editor"><div class="formfields" id="formFields"></div><div class="actions"><button class="primary" id="save" type="submit">Сохранить</button></div></form></dialog><div id="notice" role="status" hidden></div><dialog id="accountBox" style="max-width:460px"><form id="accountForm"><div class="eyebrow">First Light</div><h2 id="accountTitle"></h2><p id="accountHint"></p>
 <label class="field" id="codeField" hidden>Одноразовый код<input id="ownerCode" type="password" maxlength="64" autocomplete="off" spellcheck="false"></label><label class="field" id="aliasField">Позывной<input id="accountAlias" autocomplete="username" required maxlength="60"></label>
 <label class="field" id="discordField" hidden>Имя пользователя Discord<input id="accountDiscord" placeholder="@sever.01" autocapitalize="none" autocomplete="off" spellcheck="false" disabled><small class="discordHint">Например, @sever.01 или sever.01. Контакт виден вам, владельцу и администраторам. Принадлежность аккаунта не проверяется.</small></label>
 <label class="field" style="margin-top:14px">Пароль<input id="accountPass" type="password" autocomplete="current-password" maxlength="256" required></label>
@@ -495,10 +515,10 @@ async function changeChannelItem(id,remove){
  }else await photoForm(x,root?'Редактировать тему':'Редактировать ответ',[...(root?[field('Заголовок','title',x.title)]:[]),field('Текст','message',x.message,'textarea')],save)
 }
 
-const guides={about:['Об отделе','Расскажите о задачах отдела и о том, с чего начать.'],rules:['Правила','Добавьте правила для участников отдела.'],resources:['Полезные материалы','Поделитесь инструкциями, документами или ссылками.']};
+const guides={about:['Об отделе','Расскажите о задачах отдела и о том, с чего начать.'],rules:['Правила','Добавьте правила для участников отдела.'],resources:['Полезные материалы','Поделитесь инструкциями, документами или ссылками.'],protocols:['Протоколы','Здесь будут опубликованы протоколы отдела.']};
 let guideItems=[];
 function guideMenu(active){
- return '<section class="panel intro"><h2>Знакомство с отделом</h2><div class="actions">'+Object.entries(guides).map(([k,v])=>btn(v[0],'guide',k,k===active?'primary':'')).join('')+btn('Обсуждения','switchUnit',board,active?'':'primary')+'</div></section>'
+ return '<section class="panel intro"><h2>Знакомство с отделом</h2><div class="actions">'+Object.entries(guides).map(([k,v])=>btn(v[0],'guide',k,k===active?'primary':'')).join('')+'</div></section>'
 }
 function linkedText(value){
  return value.split(/(https?:\/\/[^\s<>"']+)/gi).map((chunk,i)=>{
@@ -644,6 +664,7 @@ function postHTML(x,root){
  return '<article class="panel message">'+meta(x)+quote+'<div class="plain">'+formatted(x.message)+'</div>'+photoButton(x)+pinButton(x)+(visibleUnits().includes(board)?btn('Ответить','respond',x.id):'')+manageButtons(x)+'</article>'
 }
 async function showChannel(key,topic='',page=0,quiet=false){
+ if(!topic.startsWith('guide:')||!Object.hasOwn(guides,topic.slice(6)))topic='guide:about';
  if(!visibleUnits().includes(key))return refreshAccess('Доступ к отделу закрыт');
  if(!quiet)closeGallery();const n=++epoch;
  board=key;thread=topic;part=page;tab='channels';nav();
@@ -739,7 +760,8 @@ async function exchange(path,method,data){
  }finally{clearTimeout(timer)}
 }
 function gateError(message){
- $('#shell').hidden=true;$('#gate').hidden=false;$('#gateMessage').textContent=message;
+ if(formAuth.parentNode!==$('#entryBody')){boxAuth.close();$('#entryTabs button').click()}
+ $('#shell').hidden=true;$('#gate').hidden=false;$('#diagnosis').hidden=false;$('#gateMessage').textContent=message;
  $('#clearSession').hidden=!access
 }
 const api=async(path,method='GET',data)=>{
@@ -1110,8 +1132,7 @@ case 'reissue':{const r=rows.find(x=>x.id===id);if(confirm('Заменить п�
  
 function accountButtons(){
  if(permission.invited)return '<div class="panel" style="margin-bottom:20px"><h3>Закрепите позывной</h3><p>Установите пароль для входа с других устройств. Ссылка приглашения перестанет действовать.</p><button class="primary" data-account="bind">Установить пароль</button></div>';
- if(me.id)return '';
- return '<div class="panel"><h2>Вход в архив</h2><p>Используйте позывной и пароль. Если у вас есть приглашение, откройте личную ссылку.</p><div class="actions"><button class="primary" data-account="login">Войти</button><button data-account="register">Регистрация</button></div></div>'
+ return ''
 }
 function discordName(input){
  const value=typeof input==='string'?input.trim().replace(/^@/,''):'';
@@ -1122,10 +1143,14 @@ let mode;
 const boxAuth=$('#accountBox'),formAuth=$('#accountForm');
 document.addEventListener('click',e=>{
  const action=e.target.closest('[data-account]')?.dataset.account;if(!action)return;
+ if($('#accountSubmit').disabled||mode===action&&formAuth.parentNode===$('#entryBody'))return;
+ const inline=action!=='bind'&&!$('#gate').hidden;
+ if(inline)$('#entryBody').append(formAuth);else boxAuth.append(formAuth);
+ for(const b of document.querySelectorAll('#entryTabs button'))b.setAttribute('aria-pressed',String(b.dataset.account===action));
  mode=action;formAuth.reset();$('#accountError').textContent='';
  $('#accountTitle').textContent={activate:'Привязать владельца',login:'Вход',register:'Регистрация',bind:'Установить пароль'}[mode];
  $('#accountSubmit').textContent={activate:'Установить пароль',login:'Войти',register:'Зарегистрироваться',bind:'Сохранить пароль'}[mode];
- $('#accountHint').textContent=mode==='login'?'Введите данные участника.':(mode==='register'?'Позывной можно изменить в профиле. Допуск назначит владелец или администратор. ':'После сохранения вход по ссылке отключится. ')+'Используйте уникальный пароль от 5 символов. Сохраните его в менеджере паролей.';
+ $('#accountHint').textContent=mode==='login'?'':(mode==='register'?'Позывной можно изменить в профиле. Допуск назначит владелец или администратор. ':'После сохранения вход по ссылке отключится. ')+'Используйте уникальный пароль от 5 символов. Сохраните его в менеджере паролей.';
  const setup=mode==='activate',needDiscord=mode==='register'||mode==='bind';
  $('#discordField').hidden=!needDiscord;$('#accountDiscord').required=needDiscord;$('#accountDiscord').disabled=!needDiscord;
  if(mode==='bind')$('#accountDiscord').value=me.discord||'';
@@ -1134,7 +1159,7 @@ document.addEventListener('click',e=>{
  if(setup)$('#accountHint').textContent='Только для первого входа владельца. Введите код из личного файла и задайте уникальный длинный пароль. Затем используйте «Войти» с текущим позывным.';
  $('#accountAlias').readOnly=mode==='bind';$('#accountAlias').value=mode==='bind'?me.alias:'';
  $('#accountPass').autocomplete=mode==='login'?'current-password':'new-password';
- $('#repeatLabel').hidden=mode==='login';$('#accountRepeat').required=mode!=='login';boxAuth.showModal()
+ $('#repeatLabel').hidden=mode==='login';$('#accountRepeat').required=mode!=='login';if(!inline)boxAuth.showModal()
 });
 $('#accountCancel').onclick=()=>boxAuth.close();
 boxAuth.onclose=()=>formAuth.reset();
@@ -1149,7 +1174,7 @@ formAuth.onsubmit=async e=>{
  if(mode!=='login'&&password!==$('#accountRepeat').value){err.textContent='Пароли не совпадают';return}
  $('#accountSubmit').disabled=true;err.textContent='Подождите…';
  try{const result=await api('auth/'+mode,'POST',mode==='activate'?{code:$('#ownerCode').value.trim(),password}:{alias,password,...contact});if(!result.key)throw Error('Сервер не подтвердил вход.');storeKey(result.key);formAuth.reset();if(mode==='activate')alert('Вход владельца подключён. Ваш позывной для входа — '+result.alias+'. В дальнейшем нажимайте «Войти».');if(temporary){boxAuth.close();access=memoryKey;version=-1;await start();notice('Хранилище браузера отключено. После перезагрузки войдите заново.')}else location.reload()}
- catch(error){err.textContent=error.message}finally{$('#accountSubmit').disabled=false}
+ catch(error){err.textContent=error.message;if(error.network&& !$('#gate').hidden)gateError(error.message)}finally{$('#accountSubmit').disabled=false}
 };
 async function start(){
  $('#recheck').disabled=true;
@@ -1165,9 +1190,11 @@ async function init(){try{
  if(!e.network)throw e;
  await new Promise(resolve=>setTimeout(resolve,700));result=await api('me')}
  if(original!==access)return;
- permission=result;if(access&&permission.guest){storeKey('');access=''}me=permission.me;$('#leave').hidden=!access;$('#leave').onclick=async()=>{try{await api('auth/logout','POST',{})}catch{alert('Сервер не подтвердил выход. Повторите попытку.');return}storeKey('');location.reload()};$('#ownerLogin').hidden=!permission.canActivate;document.querySelector('[data-act="profile"]').hidden=!me.id;$('#shell').hidden=false;$('#gate').hidden=true;await render('home')}catch(e){gateError(e.network||e.known||e.status?e.message:'Ошибка запуска интерфейса. Обновите страницу и повторите попытку.')}}
+ permission=result;$('#diagnosis').hidden=true;$('#entryOwner').hidden=!result.canActivate;if(access&&permission.guest){storeKey('');access=''}me=permission.me;
+ if(permission.guest||!me?.id){$('#shell').hidden=true;$('#gate').hidden=false;if(formAuth.parentNode!==$('#entryBody'))$('#entryTabs button').click();return}
+ $('#leave').hidden=!access;$('#leave').onclick=async()=>{try{await api('auth/logout','POST',{})}catch{alert('Сервер не подтвердил выход. Повторите попытку.');return}storeKey('');location.reload()};$('#ownerLogin').hidden=!permission.canActivate;document.querySelector('[data-act="profile"]').hidden=!me.id;$('#shell').hidden=false;$('#gate').hidden=true;formAuth.reset();await render('home')}catch(e){gateError(e.network||e.known||e.status?e.message:'Ошибка запуска интерфейса. Обновите страницу и повторите попытку.')}}
 
-{start();setInterval(async()=>{
+{ $('#entryTabs button').click();start();setInterval(async()=>{
 if(tab==='channels'||busy||!me||document.hidden||!me.id||$('#shell').hidden)return;
 const prev=version;
 try{const next=await api('me');if(tab==='channels'||busy||prev!==version||document.querySelector('dialog[open]'))return;
