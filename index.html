@@ -609,6 +609,40 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 }
 @media(min-width:851px) and (max-width:999px){#list.staffGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){input:not([type=checkbox],[type=range],[type=file]),select,textarea{font-size:max(16px,1em)}}
+.sizeGrip{position:absolute;display:grid;place-items:center;right:0;bottom:0;width:29px;height:29px;cursor:nwse-resize;touch-action:none;user-select:none;z-index:5;border-radius:8px 0 7px 0;color:#a8bedf;background:linear-gradient(135deg,transparent 10%,#142b47 73%)}
+.sizeGrip:before{content:"";width:16px;height:16px;background:repeating-linear-gradient(135deg,transparent 0 3px,currentColor 3px 5px);clip-path:polygon(100% 0,100% 100%,0 100%)}
+.sizeGrip:is(:focus-visible,:hover,.sizing){outline:2px solid #a6cef7;outline-offset:-2px;color:white;background:#2c4a71}
+body:has(.sizeGrip.sizing){user-select:none;cursor:nwse-resize}
+.sizeText{position:relative;display:block;width:100%;max-width:100%;min-width:0;align-self:start;justify-self:start}
+.sizeText textarea{display:block;width:100%;max-width:100%;min-width:0;resize:none;overflow:auto;padding-right:30px;padding-bottom:24px}
+.sizeText .sizeGrip{right:1px;bottom:1px;width:25px;height:25px}
+dialog.sizeWindow[open]{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100dvh - 20px);max-width:calc(100vw - 20px);padding-bottom:30px;container-type:inline-size}
+dialog.sizeWindow[open]>.sectionhead{flex:none;flex-wrap:nowrap;gap:12px;margin:0 0 10px}
+dialog.sizeWindow .sectionhead h2{margin:0;font-size:clamp(20px,4cqw,26px)}
+dialog.sizeWindow>.sectionhead button{flex:none}
+dialog.sizeWindow[open]>form{min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#506888 #0c1932;padding-right:5px}
+#dialog.sizeWindow #editor{display:flex;flex:1 1 auto;flex-direction:column;overflow:hidden;padding-right:0}
+#dialog.sizeWindow #formFields{min-height:0;min-width:0;overflow:auto;overscroll-behavior:contain;scrollbar-color:#506888 #0c1932;grid-auto-rows:max-content;align-content:start;flex:1 1 auto;margin:0;padding:8px 9px 10px 2px}
+#dialog.sizeWindow #editorActions,#dialog.sizeWindow #profileActions{flex:none;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+#dialog.sizeWindow .dirtyNotice{flex:none;margin:3px 0 7px}
+#dialog.sizeWindow #formFields>*{min-width:0}
+dialog.sizeWindow:not(#dialog) form>.actions:last-child{position:sticky;bottom:0;background:#101c34;padding-block:8px;z-index:2}
+@container(max-width:550px){
+ #dialog.sizeWindow #formFields{grid-template-columns:minmax(0,1fr)!important}
+ #dialog.sizeWindow .dirtyNotice{padding:6px;font-size:13px}
+ #dialog.sizeWindow #profileActions{gap:4px}
+ #dialog.sizeWindow #profileActions button{font-size:clamp(12.6px,4.2cqw,16.38px);padding-inline:clamp(3px,1.3cqw,9px)}
+}
+@media(max-height:520px){
+ dialog.sizeWindow[open]{padding-block:8px 24px}
+ #dialog.sizeWindow>.sectionhead{margin-bottom:2px}
+ #dialog.sizeWindow :is(#editorActions,#profileActions){padding-top:4px;margin-top:4px}
+ #dialog.sizeWindow .dirtyNotice{font-size:12px;padding:4px;margin:0}
+ #dialog.sizeWindow .sectionhead h2{font-size:18px}
+}
+@media(pointer:coarse){.sizeGrip{width:34px;height:34px}.sizeText .sizeGrip{width:30px;height:30px}}
+@media(max-width:500px){dialog.sizeWindow[open]{padding-inline:12px}}
+@media(max-height:285px){#dialog.sizeWindow #editor{overflow:auto}#dialog.sizeWindow #formFields{flex:none;overflow:visible}}
 </style></head><body><div class="gate panel" id="gate"><span class="heroMark" aria-hidden="true"></span><h1>Защищённый терминал</h1><div id="entryTabs" role="group" aria-label="Доступ к архиву"><button type="button" data-account="login">Вход</button><button type="button" data-account="register">Регистрация</button></div><div id="entryBody"></div><button id="entryOwner" data-account="activate" hidden>Привязать владельца</button><div id="diagnosis" hidden><p id="gateMessage" role="alert"></p><div class="actions"><button id="recheck">Повторить подключение</button><button id="clearSession" hidden>Забыть сеанс в этой вкладке</button></div><p><a id="probe" target="_blank" rel="noopener noreferrer">Проверить сервер ↗</a></p><p>Если проверка не открывается, попробуйте другую сеть. Если видите «Сервер доступен», вернитесь сюда и повторите подключение.</p></div></div><div id="shell" class="shell" hidden><aside><div class="brand"><div class="mark" aria-hidden="true"></div><div><strong>First Light</strong><small>База данных</small></div></div><nav id="nav"></nav></aside><div class="workspace"><header class="agentBar"><div id="identity"></div><button class="gear" type="button" aria-label="Настройки профиля" title="Настройки" data-act="profile"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.2 2.8 3-1.3 2.3.8 2 2.3.6v3.7l-2.6.6-1 2 1.1 2.2-2.8 2.8-2.3-1.3-2 .8-.6 2.5H10l-.6-2.5-2-.9-2.3 1.3-2.8-2.9 1.3-2.3-.8-2L.5 15v-3.7l2.6-.6 1-2L3 6.5l2.8-2.8 2.3 1.4 1.4-.7Z" transform="translate(1 0) scale(.9 .86)"/><circle cx="12" cy="12" r="3.5"/></svg></button></header><main class="main" id="main"></main></div></div><dialog id="dialog"><div class="sectionhead"><h2 id="modalTitle"></h2><button data-act="cancel">×</button></div><form id="editor"><div class="formfields" id="formFields"></div><div class="actions" id="editorActions"><button class="primary" id="save" form="editor" type="submit">Сохранить</button></div></form><div class="actions" id="profileActions" hidden><button data-act="refresh">Обновить</button><button id="leave">Выйти</button><button id="ownerLogin" data-account="activate" hidden>Привязать владельца</button></div></dialog><div id="notice" role="status" hidden></div><dialog id="accountBox" style="max-width:460px"><form id="accountForm"><h2 id="accountTitle"></h2><p id="accountHint"></p>
 <label class="field" id="codeField" hidden>Одноразовый код<input id="ownerCode" type="password" maxlength="64" autocomplete="off" spellcheck="false"></label><label class="field" id="aliasField">Позывной<input id="accountAlias" autocomplete="username" required maxlength="60"></label>
 <label class="field" id="discordField" hidden>Имя пользователя Discord<input id="accountDiscord" placeholder="@sever.01" autocapitalize="none" autocomplete="off" spellcheck="false" disabled><small class="discordHint">Например, @sever.01 или sever.01. Контакт виден вам, владельцу и администраторам. Принадлежность аккаунта не проверяется.</small></label>
@@ -1046,7 +1080,7 @@ function inlineMediaTools(area,photos,draw){
  const box=document.createElement('div');box.className='inlineTools';
  box.innerHTML='<div class="actions"><button type="button">＋ Фото в текст</button><button type="button">Фото по ссылке</button><button type="button">Видео по ссылке</button></div><input hidden type="file" accept="image/jpeg,image/png,image/webp"><div class="mediaAddress" hidden><label class="field"><span></span><input type="text" inputmode="url" autocomplete="off" placeholder="https://…" maxlength="2048"></label><button type="button">Вставить</button></div><small role="status"></small>';
  const [fileBtn,imgBtn,videoBtn,send]=box.querySelectorAll('button'),file=box.querySelector('[type=file]'),line=box.querySelector('.mediaAddress'),url=line.querySelector('input'),status=box.lastChild;
- area.closest('.richEditor').insertBefore(box,area);
+ area.closest('.richEditor').insertBefore(box,area.closest('.sizeText')||area);
  area.renderMedia=()=>mediaText(area.value,photos.length,i=>'<img class="inlinePreview" alt="Фото '+(i+1)+'" src="'+photoURL(photos[i])+'">');
  let video=false;
  function toggle(isVideo){
@@ -1080,6 +1114,64 @@ function inlineMediaTools(area,photos,draw){
 function lessonMedia(l){
  return mediaText(l.body,l.photos.length,i=>'<button type="button" class="unitShot" data-act="lessonPhoto" data-id="'+i+'"><img alt="Фото '+(i+1)+'" src="'+photoURL(l.photos[i])+'"></button>',true)
 }
+
+const boundSize=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
+function fitDialog(dialog,r){
+ const v=window.visualViewport;
+ const width=Math.min(document.documentElement.clientWidth,v?.width||innerWidth),height=Math.min(innerHeight,v?.height||innerHeight);
+ const dx=v?.offsetLeft||0,dy=v?.offsetTop||0;
+ const w=boundSize(r.width,width<=540?300:390,width-20),h=boundSize(r.height,345,height-20);
+ Object.assign(dialog.style,{maxWidth:'none',maxHeight:'none',position:'fixed',margin:'0',inset:'auto',left:boundSize(r.left,dx+10,dx+width-w-10)+'px',top:boundSize(r.top,dy+10,dy+height-h-10)+'px',width:w+'px',height:h+'px'})
+}
+function resizeHandle(target,area){
+ const grip=document.createElement('span');
+ grip.className='sizeGrip';grip.tabIndex=0;grip.role='button';
+ grip.title='Изменить размер '+(area?'поля':'окна')+' · Потяните за угол или используйте стрелки. Двойной щелчок — исходный размер.';
+ grip.setAttribute('aria-label',grip.title);target.append(grip);
+ let start=null;
+ const original=target.style.cssText,initial=area?.style.height;
+ function reset(){
+ start=null;grip.classList.remove('sizing');target.style.cssText=original;
+ if(area)area.style.height=initial;else delete target.dataset.sized
+ }
+ function apply(r,dx,dy){
+ const width=r.width+dx,height=r.height+dy;
+ if(area){
+ const max=target.parentElement.clientWidth;
+ target.style.width=boundSize(width,175,max)+'px';
+ area.style.height=boundSize(height,145,Math.max(180,innerHeight-35))+'px'
+ }else{target.dataset.sized='1';fitDialog(target,{left:r.left,top:r.top,width,height})}
+ }
+ grip.onpointerdown=e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ e.preventDefault();grip.setPointerCapture(e.pointerId);
+ start={r:target.getBoundingClientRect(),x:e.clientX,y:e.clientY,id:e.pointerId};
+ grip.classList.add('sizing')
+ };
+ grip.onpointermove=e=>{if(start?.id===e.pointerId)apply(start.r,e.clientX-start.x,e.clientY-start.y)};
+ grip.onlostpointercapture=grip.onpointercancel=grip.onpointerup=()=>{start=null;grip.classList.remove('sizing')};
+ grip.ondblclick=reset;
+ grip.onkeydown=e=>{
+ const step=e.shiftKey?40:12;
+ const delta={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]}[e.key];
+ if(delta){e.preventDefault();apply(target.getBoundingClientRect(),...delta)}
+ else if(['Enter',' ','Home'].includes(e.key)){e.preventDefault();reset()}
+ };
+ if(!area)target.addEventListener('close',reset)
+}
+function resizeText(area){
+ const wrap=document.createElement('div');wrap.className='sizeText';area.replaceWith(wrap);wrap.append(area);resizeHandle(wrap,area)
+}
+function showInput(dialog){
+ if(!dialog.classList.contains('sizeWindow')){dialog.classList.add('sizeWindow');resizeHandle(dialog)}
+ dialog.showModal();
+ const fields=dialog.querySelector('#formFields');if(fields)fields.scrollTop=0
+}
+function clampWindows(){
+ for(const d of document.querySelectorAll('dialog[open][data-sized]'))fitDialog(d,d.getBoundingClientRect())
+}
+window.addEventListener('resize',clampWindows);
+window.visualViewport?.addEventListener('resize',clampWindows);
 
 function addEditor(area){
  const titleForBody=()=>area.form?.elements?.namedItem('category')?50000:20000;
@@ -1119,7 +1211,7 @@ function addEditor(area){
  for(const [key,icon,title] of formats){
  const b=document.createElement('button');b.type='button';b.innerHTML=icon;b.title=title;b.setAttribute('aria-label',title);b.onmousedown=e=>e.preventDefault();b.onclick=()=>apply(key);bar.append(b)
  }
- const toggle=bar.lastElementChild;toggle.setAttribute('aria-pressed','false');
+ resizeText(area);const toggle=bar.lastElementChild;toggle.setAttribute('aria-pressed','false');
  area.onkeydown=e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const key={KeyB:'**',KeyI:'*',KeyU:'__',Backslash:'clear'}[e.code];if(key){e.preventDefault();apply(key)}}
 }
 
@@ -1400,7 +1492,7 @@ const archiveLevel=()=>me.owner?5:me.clearance;const role=n=>n?'О'+n:'ОЖИД�
  const indicator=document.createElement('span');select.previousElementSibling.append(indicator);
  function mark(){indicator.innerHTML=Number(select.value)?' '+badge(Number(select.value)):''}
  mark();select.addEventListener('change',mark)
- });if(fields.some(x=>x.name==='displayLevel')){let tip=document.createElement('p');tip.className='wide';tip.style.gridColumn='1 / -1';tip.textContent='Уровень виден в профиле и списке персонала. При любом допуске вам доступны весь общий архив и управление. Вы можете управлять публикациями во всех отделах.';f.append(tip)}$('#dialog').showModal();$('#editor').onsubmit=async e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));for(let x of fields)if(x.type==='checkbox')data[x.name]=!!data[x.name];let save=$('#save');save.disabled=true;try{await onSave(data);$('#dialog').close();notice('Сохранено');}catch(e){if(e.message.includes('Позывной')&&title!=='Настройки')alert(e.message);notice(e.message)}finally{save.disabled=false}}}
+ });if(fields.some(x=>x.name==='displayLevel')){let tip=document.createElement('p');tip.className='wide';tip.style.gridColumn='1 / -1';tip.textContent='Уровень виден в профиле и списке персонала. При любом допуске вам доступны весь общий архив и управление. Вы можете управлять публикациями во всех отделах.';f.append(tip)}showInput($('#dialog'));$('#editor').onsubmit=async e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));for(let x of fields)if(x.type==='checkbox')data[x.name]=!!data[x.name];let save=$('#save');save.disabled=true;try{await onSave(data);$('#dialog').close();notice('Сохранено');}catch(e){if(e.message.includes('Позывной')&&title!=='Настройки')alert(e.message);notice(e.message)}finally{save.disabled=false}}}
  let tagCatalog=[];
 function tagIds(raw){return Array.isArray(raw)?raw:JSON.parse(raw||'[]')}
 function tagChip(t,button=false,on=false){
@@ -1486,7 +1578,7 @@ function inlineTag(selected,redraw){
  }catch(e){err.textContent=e.message}
  finally{sending=cancel.disabled=save.disabled=false}
  };
- document.body.append(dialog);dialog.showModal()
+ document.body.append(dialog);if(dialog.querySelector('form'))showInput(dialog);else dialog.showModal()
 }
 function pickTags(selected){
  const wrap=document.createElement('div');wrap.className='tagPicker';
@@ -1565,7 +1657,7 @@ function newOption(kind,select,inside){
  }catch(e){err.textContent=e.message}
  finally{sending=save.disabled=cancel.disabled=false}
  };
- document.body.append(dialog);dialog.showModal();input.focus()
+ document.body.append(dialog);if(dialog.querySelector('form'))showInput(dialog);else dialog.showModal();input.focus()
 }
 function classFields(d){
  return [field('Группа','groupChoice',d.groupName?'g:'+groupKey(d.groupName):'','select',[['','Без группы'],...groupNames(d.groupName).map(n=>['g:'+groupKey(n),n])]),field('Тип существа','creature',d.creature||'','select',[['','Не указан'],...namesOf('creature',d.creature).map(n=>[n,n])])]
@@ -1687,7 +1779,7 @@ function openReport(id){
  dialog.innerHTML='<header><span class="mono">'+esc(rtypes[r.kind])+(r.pinned?' · ЗАКРЕПЛЕНО':'')+'</span><button type="button" autofocus>Закрыть</button></header><section><h2 id="reportTitle">'+esc(r.title)+'</h2><p class="reportMeta">'+esc(r.author)+' · Обновлено '+esc(fmt(r.updated_at))+'</p><p class="reportMeta">Дата события · '+esc(r.event_date||'Не указана')+'</p><div class="plain">'+formatted(r.body)+'</div>'+strip(r)+'</section>'+(editable?'<footer class="actions">'+btn('Изменить','reportEdit',r.id)+btn('Удалить','reportDelete',r.id,'danger')+'</footer>':'');
  dialog.querySelector('header button').onclick=()=>dialog.close();
  dialog.onclose=()=>{dialog.remove();if(list.isConnected)list.scrollTop=scroll};
- document.body.append(dialog);dialog.showModal();observeImages(dialog)
+ document.body.append(dialog);if(dialog.querySelector('form'))showInput(dialog);else dialog.showModal();observeImages(dialog)
 }
 
 function dossierPanel(d){
@@ -1819,7 +1911,7 @@ document.addEventListener('click',e=>{
  if(setup)$('#accountHint').textContent='Только для первого входа владельца. Введите код из личного файла и задайте уникальный длинный пароль. Затем используйте «Войти» с текущим позывным.';
  $('#accountAlias').readOnly=mode==='bind';$('#accountAlias').value=mode==='bind'?me.alias:'';
  $('#accountPass').autocomplete=mode==='login'?'current-password':'new-password';
- $('#repeatLabel').hidden=mode==='login';$('#accountRepeat').required=mode!=='login';if(!inline)boxAuth.showModal()
+ $('#repeatLabel').hidden=mode==='login';$('#accountRepeat').required=mode!=='login';if(!inline)showInput(boxAuth)
 });
 $('#accountCancel').onclick=()=>boxAuth.close();
 boxAuth.onclose=()=>formAuth.reset();
