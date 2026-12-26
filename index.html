@@ -213,6 +213,7 @@ body:has(#gate:not([hidden])){min-height:100vh;min-height:100dvh;display:grid;al
 #entryTabs button{background:transparent;color:#bfd0e4;border:1px solid transparent;padding:8px 3px;border-radius:6px;min-width:0;font-size:14px}
 #entryTabs button[aria-pressed=true]{color:#09162a;background:linear-gradient(120deg,#aebfd8,#eff6ff,#b9cee8);font-weight:700}
 #entryOwner{margin-top:12px;background:none;border:0;color:#ccdef4;font-size:13px}
+.unitTabs button[data-act=switchUnit][data-id=firstlight]{background:linear-gradient(125deg,#afc3df,#eff6ff 55%,#a2b9d5);color:#071429;border-color:#dfebff}
 .unitTabs button[data-id=alpha]{--base:#08483b;--edge:#30997c}
 .unitTabs button[data-id=horizon]{--base:#103d80;--edge:#3976ce}
 .unitTabs button[data-id=vector]{--base:#48245f;--edge:#9660bb}
@@ -416,7 +417,11 @@ nav button{font-size:14px;line-height:1.45}
  vector:['Вектор','Ударная группа и операторы в форме'],
  horizon:['Горизонт','Учёные, исследования и разработки']
 };
-const visibleUnits=()=>me.owner||me.admin?Object.keys(divisions):myUnits();
+const unitName=k=>k==='firstlight'?'Первый свет':divisions[k][0];
+const visibleUnits=()=>{
+ const units=me.owner||me.admin?Object.keys(divisions):myUnits();
+ return units.length?['firstlight',...units]:[]
+};
 const myUnits=()=>permission?.departments||[];
 let board='',thread='',part=0,epoch=0;
 function unitsFor(r){return (r.department_list||'').split(',').filter(k=>divisions[k])}
@@ -702,7 +707,7 @@ async function changeChannelItem(id,remove){
 const guides={about:['Об отделе','Расскажите о задачах отдела и о том, с чего начать.'],rules:['Правила','Добавьте правила для участников отдела.'],resources:['Полезные материалы','Поделитесь инструкциями, документами или ссылками.'],protocols:['Протоколы','Здесь будут опубликованы протоколы отдела.']};
 let guideItems=[];
 function guideMenu(active){
- return '<section class="panel intro"><h2>Знакомство с отделом</h2><div class="actions">'+Object.entries(guides).map(([k,v])=>btn(v[0],'guide',k,k===active?'primary':'')).join('')+'</div></section>'
+ return '<section class="panel intro"><h2>'+(board==='firstlight'?'Первый свет · Для всех отделов':'Знакомство с отделом')+'</h2><div class="actions">'+Object.entries(guides).map(([k,v])=>btn(board==='firstlight'&&k==='about'?'О программе':v[0],'guide',k,k===active?'primary':'')).join('')+'</div></section>'
 }
 function linkedText(value){
  return value.split(/(https?:\/\/[^\s<>"']+)/gi).map((chunk,i)=>{
@@ -808,12 +813,12 @@ function addEditor(area){
 
 function guideContent(d,k,writable){
  guideItems=d.items;
- return '<div class="stream">'+d.items.map(x=>'<article class="panel message">'+meta(x)+(x.revision>1?'<small>Обновлено · '+esc(fmt(x.updated_at))+'</small>':'')+'<h3>'+esc(x.title)+'</h3><div class="plain">'+formatted(x.message)+'</div>'+photoButton(x)+pinButton(x)+(writable&&(x.mine||moderate())?btn('Редактировать','guideEdit',x.id):'')+(moderate()?btn('Удалить','channelDelete',x.id,'danger'):'')+'</article>').join('')+'</div>'+(d.items.length?'':empty('Публикаций пока нет',writable?guides[k][1]:'Здесь появятся публикации участников отдела.'))
+ return '<div class="stream">'+d.items.map(x=>'<article class="panel message">'+meta(x)+(x.revision>1?'<small>Обновлено · '+esc(fmt(x.updated_at))+'</small>':'')+'<h3>'+esc(x.title)+'</h3><div class="plain">'+formatted(x.message)+'</div>'+photoButton(x)+pinButton(x)+(writable&&(x.mine||moderate())?btn('Редактировать','guideEdit',x.id):'')+(moderate()?btn('Удалить','channelDelete',x.id,'danger'):'')+'</article>').join('')+'</div>'+(d.items.length?'':empty('Публикаций пока нет',writable?(board==='firstlight'&&k==='about'?'Здесь будут общие сведения для всех отделов.':guides[k][1]):'Здесь появятся публикации участников отдела.'))
 }
 async function guideEditor(id){
  const unit=board,k=thread.slice(6),page=part,x=guideItems.find(v=>v.id===id);
  if(!guides[k]||!visibleUnits().includes(unit)||(id&&(!x||(!x.mine&&!moderate()))))return;
- await photoForm(x,(x?'Редактировать · ':'Добавить · ')+guides[k][0],[field('Заголовок','title',x?.title||''),field('Текст и ссылки (https://…)','message',x?.message||'','textarea')],async v=>{
+ await photoForm(x,(x?'Редактировать · ':'Добавить · ')+(unit==='firstlight'&&k==='about'?'О программе':guides[k][0]),[field('Заголовок','title',x?.title||''),field('Текст и ссылки (https://…)','message',x?.message||'','textarea')],async v=>{
  try{await api('channels/'+unit+'?guide='+k,'POST',{...v,...(x?{id:x.id,revision:x.revision}:{})});
  if(board===unit&&thread==='guide:'+k)await showChannel(unit,thread,x?page:0)}
  catch(e){if(e.status===403)refreshAccess(e.message);else if(e.status!==409)alert(e.message);throw e}
@@ -831,7 +836,7 @@ function wipeChannel(){closeGallery();discussionItems=[];guideItems=[];
 function refreshAccess(msg){
  wipeChannel();permission.departments=[];nav();notice(msg);render('home')
 }
-const canPin=()=>moderate()||(me.clearance>=3&&myUnits().includes(board));
+const canPin=()=>moderate()||(me.clearance>=3&&visibleUnits().includes(board));
 const pinButton=x=>canPin()?btn(x.pinned?'Открепить':'Закрепить','pinItem',x.id):'';
 async function togglePin(id){
  const unit=board,target=thread,guide=target.startsWith('guide:');
@@ -857,11 +862,11 @@ async function showChannel(key,topic='',page=0,quiet=false){
  const guide=topic.startsWith('guide:')?topic.slice(6):'';if(!quiet){guideItems=[];discussionItems=[];}
  const d=await api('channels/'+key+(guide?'?guide='+guide:'?topic='+encodeURIComponent(topic))+'&page='+page);
  if(n!==epoch||tab!=='channels'||document.hidden)return;const gallery=$('#gallery');if(gallery&&![d.root,...d.items].some(x=>x&&x.id===gallery.dataset.photo&&String(x.revision)===gallery.dataset.rev))closeGallery();
- const switches=visibleUnits().map(k=>btn(divisions[k][0],'switchUnit',k,k===key?'primary':'')).join('');
- const title=guide?guides[guide][0]:topic?esc(d.root.title):'Отдел «'+divisions[key][0]+'»';
+ const switches=visibleUnits().map(k=>btn(unitName(k),'switchUnit',k,k===key?'primary':'')).join('');
+ const title=key==='firstlight'&&guide==='about'?'О программе':guide?guides[guide][0]:topic?esc(d.root.title):'Отдел «'+divisions[key][0]+'»';
  const writable=visibleUnits().includes(key);
  const tools=guide?(writable?btn('Добавить публикацию','guideNew','','primary'):'<span class="tag">Только чтение</span>'):!writable?(topic?btn('Все темы','switchUnit',key):'')+'<span class="tag">Только чтение</span>':topic?btn('Все темы','switchUnit',key)+btn('Ответить','respond',topic,'primary'):btn('Создать тему','newTopic','','primary');
- let result='<div class="actions unitTabs">'+switches+'</div>'+head(title,topic?'Отдел «'+divisions[key][0]+'»':'',tools);
+ let result='<div class="actions unitTabs">'+switches+'</div>'+head(title,key==='firstlight'?'Первый свет · Все отделы':topic?'Отдел «'+divisions[key][0]+'»':'',tools);
  if(!topic||guide)result+=guideMenu(guide);
  if(guide)result+=guideContent(d,guide,writable);else{
  discussionItems=topic?[d.root,...d.items]:[];if(topic)result+=postHTML(d.root,true)+'<h2 class="replyTitle">Ответы</h2>';
@@ -1208,7 +1213,7 @@ function staffFields(d){
 function card(d){return '<button class="record" data-act="open" data-id="'+esc(d.id)+'"><div class="record-top"><span class="mono">'+(d.kind==='staff'?'PERSONNEL':'SUBJECT')+' / '+esc(d.id.slice(0,8).toUpperCase())+'</span>'+badge(d.clearance)+'</div><div class="caseName">'+avatarTile(d)+'<h3>'+esc(d.name)+'</h3></div>'+badges(d.tagIds)+(d.kind==='subject'?'<div class="taxonomy"><span>'+esc(d.groupName||'Без группы')+'</span><span>'+esc(d.creature||'Тип не указан')+'</span></div>':staffCard(d))+(d.kind==='subject'?(d.callsign?'<p>'+esc(d.callsign)+'</p>':''):'<p>'+esc(d.category||'Без категории')+(d.callsign?' · '+esc(d.callsign):'')+'</p>')+'<div class="record-bottom"><span>'+esc(d.status||'Статус не указан')+'</span><span>'+esc(d.kind==='staff'?'':d.last_caught||'')+'</span></div></button>'}
  async function render(t){closeGallery();if(tab==='channels')wipeChannel();tab=t;detail=null;nav();const w=$('#main');w.innerHTML=head(labels[t], 'Загрузка…');try{
  if(t==='channels')return showChannel(visibleUnits()[0]);
- if(t==='home'){w.innerHTML=head('Оперативный терминал','','','First Light')+'<section class="hero"><div class="heroMark" aria-hidden="true"></div><div><div class="eyebrow">SECURE CONNECTION / First Light</div><h2>Добро пожаловать, '+esc(me.alias)+'</h2><p><strong>Первый Свет (FIRSTLIGHT)</strong> — секретная правительственная программа США, занимающаяся выявлением, расследованием и устранением сверхъестественной угрозы, скрывая её существование от широкой общественности.</p></div></section>'+accountButtons()+(visibleUnits().length?'<section class="panel unitTabs"><h2>Каналы отделов</h2><div class="actions">'+visibleUnits().map(k=>btn(divisions[k][0],'switchUnit',k)).join('')+'</div></section>':'')+(!me.id?'':me.clearance===0&&!permission.canManage&&!visibleUnits().length?empty('Доступ ожидает подтверждения','Владелец или администратор назначит вам допуск.'):'<div class="cards">'+['staff','subject','lessons','logs','members'].filter(k=>k==='logs'?permission.canLogs:k==='members'?permission.canManage:k==='lessons'?archiveLevel()>=1:archiveLevel()>=2).map(k=>'<button class="module" data-nav="'+k+'"><span class="moduleIcon">'+({staff:'☷',subject:'◈',lessons:'▤',logs:'≡',members:'⚙'}[k])+'</span><h3>'+labels[k]+'</h3><p>'+({staff:'Личные дела и сведения об оперативниках',subject:'Аномальные существа и лица интереса',lessons:'Лекции, регламенты и инструкции',logs:'История архива',members:'Назначение допусков и администраторов'}[k])+'</p><small>ОТКРЫТЬ РАЗДЕЛ</small></button>').join('')+'</div>');return;}
+ if(t==='home'){w.innerHTML=head('Оперативный терминал','','','First Light')+'<section class="hero"><div class="heroMark" aria-hidden="true"></div><div><div class="eyebrow">SECURE CONNECTION / First Light</div><h2>Добро пожаловать, '+esc(me.alias)+'</h2><p><strong>Первый Свет (FIRSTLIGHT)</strong> — секретная правительственная программа США, занимающаяся выявлением, расследованием и устранением сверхъестественной угрозы, скрывая её существование от широкой общественности.</p></div></section>'+accountButtons()+(visibleUnits().length?'<section class="panel unitTabs"><h2>Каналы отделов</h2><div class="actions">'+visibleUnits().map(k=>btn(unitName(k),'switchUnit',k)).join('')+'</div></section>':'')+(!me.id?'':me.clearance===0&&!permission.canManage&&!visibleUnits().length?empty('Доступ ожидает подтверждения','Владелец или администратор назначит вам допуск.'):'<div class="cards">'+['staff','subject','lessons','logs','members'].filter(k=>k==='logs'?permission.canLogs:k==='members'?permission.canManage:k==='lessons'?archiveLevel()>=1:archiveLevel()>=2).map(k=>'<button class="module" data-nav="'+k+'"><span class="moduleIcon">'+({staff:'☷',subject:'◈',lessons:'▤',logs:'≡',members:'⚙'}[k])+'</span><h3>'+labels[k]+'</h3><p>'+({staff:'Личные дела и сведения об оперативниках',subject:'Аномальные существа и лица интереса',lessons:'Лекции, регламенты и инструкции',logs:'История архива',members:'Назначение допусков и администраторов'}[k])+'</p><small>ОТКРЫТЬ РАЗДЕЛ</small></button>').join('')+'</div>');return;}
  if(t==='staff'||t==='subject'){[rows,tagCatalog,savedOptions]=await Promise.all([api('dossiers?kind='+t),api('tags'),t==='subject'&&archiveLevel()>=3?api('options'):[]]);w.innerHTML=head(labels[t],t==='staff'?'Реестр сотрудников и оперативников':'Досье на аномальные существа и лица интереса',(canCreateTag()?btn('Теги','tagManager'):'')+(archiveLevel()>=3?btn('+ Новое дело','new','','primary'):''))+'<div class="search"><input id="filter" placeholder="'+(t==='subject'?'Поиск по имени или позывному…':'Поиск по имени, позывному, категории…')+'">'+(t==='subject'?filters():'')+'<span id="count"></span></div><div class="records" id="list" tabindex="0" role="region" aria-label="Карточки реестра"></div>';showRegistry(t);return;}
  if(t==='lessons'){rows=await api('lessons');w.innerHTML=head('Учебный центр','База знаний для сотрудников и новобранцев',archiveLevel()>=4?btn('+ Добавить лекцию','lessonNew','','primary'):'')+'<div class="records">'+(rows.length?rows.map(l=>'<button class="record" data-act="lessonOpen" data-id="'+esc(l.id)+'"><div class="record-top"><span class="mono">'+esc(l.category||'Обучение')+'</span>'+badge(l.clearance)+'</div><h3>'+esc(l.title)+'</h3><p>Учебный материал</p></button>').join(''):empty('Учебных материалов пока нет','Здесь будут лекции и регламенты, добавленные руководством.'))+'</div>';return;}
  if(t==='logs'){rows=await api('logs');w.innerHTML=head('Журнал действий','Доступ О4–О5 и администраторы. Последние 2000 событий.')+'<div class="panel table-wrap"><table><thead><tr><th>Время</th><th>Сотрудник</th><th>Действие</th><th>Объект</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(fmt(r.created_at))+'</td><td>'+esc(r.actor)+'</td><td>'+esc(r.action)+'</td><td class="mono">'+esc(r.object_type)+' · '+esc(r.object_id.slice(0,8))+'</td></tr>').join('')+'</tbody></table>'+(rows.length?'':empty('Журнал пока пуст','Действия появятся автоматически.'))+'</div>';return;}
