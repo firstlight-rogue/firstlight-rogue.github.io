@@ -23,7 +23,7 @@ function unitCell(r){
  return '<td><div class="unitNames">'+(names||'—')+'</div>'+((me.owner||(!r.owner&&!r.admin&&r.id!==me.id))?btn('Отделы','units',r.id):'')+'</td>'
 }
 function assignUnits(r){
- form('Отделы · '+r.alias,Object.entries(divisions).map(([k,d])=>field(d[0]+' — '+d[1],k,unitsFor(r).includes(k),'checkbox')),async values=>{
+ form('Отделы · '+r.alias,Object.entries(divisions).map(([k,d])=>field(d[0],k,unitsFor(r).includes(k),'checkbox')),async values=>{
  const result=await api('departments/'+r.id,'PUT',{departments:Object.keys(divisions).filter(k=>values[k])});
  if(r.id===me.id)permission.departments=result.departments;
  await render('members')
