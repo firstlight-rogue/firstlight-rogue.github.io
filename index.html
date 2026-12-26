@@ -104,7 +104,11 @@ aside{overflow-y:auto}.unitTabs{margin-bottom:20px}.stream{display:grid;gap:14px
 .labelRows{display:grid;gap:6px;margin-top:16px}.labelRows button{display:flex;justify-content:space-between;align-items:center;gap:12px}.field input[type=color]{height:46px;padding:4px}.groupMarks{font-size:13px;color:#b1bfda}
 @media(min-width:851px){.main:has(>#groupFilter) .actions{max-width:45%;justify-content:flex-end}.main:has(#groupFilter) .headline{gap:10px}.main:has(#groupFilter) .actions{flex-shrink:1}}
 @media(min-width:851px) and (max-height:650px){.main:has(#groupFilter) .headline p{display:none}.main:has(#groupFilter) .headline{margin-bottom:10px}.main:has(#groupFilter) .search{margin-bottom:6px}}
-</style></head><body><div class="gate panel" id="gate"><span class="heroMark" aria-hidden="true"></span><div class="eyebrow">First Light</div><h1>Защищённый терминал</h1><p id="gateMessage">Проверяем связь с архивом…</p><div class="actions"><button type="button" class="primary" data-account="login">Войти</button><button type="button" data-account="register">Регистрация</button><button id="recheck">Повторить подключение</button><button id="clearSession" hidden>Забыть сеанс в этой вкладке</button></div><p><a id="probe" target="_blank" rel="noopener noreferrer">Проверить сервер ↗</a></p><p>Если проверка не открывается, попробуйте другую сеть. Если видите «Сервер доступен», вернитесь сюда и повторите подключение.</p><p>Сведения доступны исключительно утверждённым участникам вымышленной RP-фракции.</p></div><div id="shell" class="shell" hidden><aside><div class="brand"><div class="mark" aria-hidden="true"></div><div><strong>First Light</strong><small>База данных</small></div></div><nav id="nav"></nav><div class="identity"><div id="identity"></div><button data-act="profile">Мой профиль</button><button data-act="refresh">Обновить</button><button id="leave">Выйти</button><button id="ownerLogin" data-account="activate" hidden>Привязать владельца</button></div></aside><main class="main" id="main"></main></div><dialog id="dialog"><div class="sectionhead"><h2 id="modalTitle"></h2><button data-act="cancel">×</button></div><form id="editor"><div class="formfields" id="formFields"></div><div class="actions"><button class="primary" id="save" type="submit">Сохранить</button></div></form></dialog><div id="notice" role="status" hidden></div><dialog id="accountBox" style="max-width:460px"><form id="accountForm"><div class="eyebrow">First Light</div><h2 id="accountTitle"></h2><p id="accountHint"></p>
+
+.choiceWrap{display:grid;align-content:start;min-width:0;gap:6px}.choiceWrap select{min-width:0;max-width:100%}.inlineChoice{justify-self:start;padding:5px 8px;color:#bedaff;font-size:13px}
+.createChoice{max-width:min(94vw,420px)}.createChoice [role=alert]{color:#ffabb4}.createChoice input{margin-top:5px}
+.search option[value=create]{color:#ff99ab;font-weight:700}
+.tagPicker .sectionhead{margin:0 0 8px;align-items:center}.createTag{padding:7px 12px}.tagPicker small{color:#bdcbe5}.createChoice .field{margin-bottom:14px}.choiceWrap,.choiceWrap label{min-width:0}</style></head><body><div class="gate panel" id="gate"><span class="heroMark" aria-hidden="true"></span><div class="eyebrow">First Light</div><h1>Защищённый терминал</h1><p id="gateMessage">Проверяем связь с архивом…</p><div class="actions"><button type="button" class="primary" data-account="login">Войти</button><button type="button" data-account="register">Регистрация</button><button id="recheck">Повторить подключение</button><button id="clearSession" hidden>Забыть сеанс в этой вкладке</button></div><p><a id="probe" target="_blank" rel="noopener noreferrer">Проверить сервер ↗</a></p><p>Если проверка не открывается, попробуйте другую сеть. Если видите «Сервер доступен», вернитесь сюда и повторите подключение.</p><p>Сведения доступны исключительно утверждённым участникам вымышленной RP-фракции.</p></div><div id="shell" class="shell" hidden><aside><div class="brand"><div class="mark" aria-hidden="true"></div><div><strong>First Light</strong><small>База данных</small></div></div><nav id="nav"></nav><div class="identity"><div id="identity"></div><button data-act="profile">Мой профиль</button><button data-act="refresh">Обновить</button><button id="leave">Выйти</button><button id="ownerLogin" data-account="activate" hidden>Привязать владельца</button></div></aside><main class="main" id="main"></main></div><dialog id="dialog"><div class="sectionhead"><h2 id="modalTitle"></h2><button data-act="cancel">×</button></div><form id="editor"><div class="formfields" id="formFields"></div><div class="actions"><button class="primary" id="save" type="submit">Сохранить</button></div></form></dialog><div id="notice" role="status" hidden></div><dialog id="accountBox" style="max-width:460px"><form id="accountForm"><div class="eyebrow">First Light</div><h2 id="accountTitle"></h2><p id="accountHint"></p>
 <label class="field" id="codeField" hidden>Одноразовый код<input id="ownerCode" type="password" maxlength="64" autocomplete="off" spellcheck="false"></label><label class="field" id="aliasField">Позывной<input id="accountAlias" autocomplete="username" required maxlength="60"></label>
 <label class="field" style="margin-top:14px">Пароль<input id="accountPass" type="password" autocomplete="current-password" maxlength="256" required></label>
 <label class="field" style="margin-top:14px" id="repeatLabel">Повторите пароль<input id="accountRepeat" type="password" autocomplete="new-password" maxlength="256"></label>
@@ -658,20 +662,48 @@ function badges(ids){
  const selected=new Set(tagIds(ids));if(!selected.size)return '';
  return '<span class="chips">'+tagCatalog.filter(t=>selected.has(t.id)).map(t=>tagChip(t)).join('')+'</span>'
 }
+function inlineTag(selected,redraw){
+ const dialog=document.createElement('dialog');dialog.className='createChoice';
+ dialog.setAttribute('aria-labelledby','newTagTitle');
+ dialog.innerHTML='<form><h2 id="newTagTitle">Создать тег</h2><label class="field">Название<input name="label" maxlength="40" required autocomplete="off"></label><label class="field">Цвет<input name="color" type="color" value="#a22242"></label><p role="alert"></p><div class="actions"><button type="submit" class="primary">Создать и выбрать</button><button type="button">Отмена</button></div></form>';
+ const f=dialog.querySelector('form'),cancel=f.querySelector('[type=button]'),save=f.querySelector('[type=submit]'),err=f.querySelector('[role=alert]');
+ let sending=false;
+ cancel.onclick=()=>dialog.close();dialog.oncancel=e=>{if(sending)e.preventDefault()};
+ dialog.onclose=()=>dialog.remove();
+ f.onsubmit=async e=>{
+ e.preventDefault();if(sending)return;
+ const label=f.elements.label.value.trim().normalize('NFKC').replace(/\s+/gu,' '),color=f.elements.color.value;
+ if(!label||label.length>40){err.textContent='Укажите название от 1 до 40 символов.';return}
+ if(tagCatalog.some(x=>x.label.toLowerCase()===label.toLowerCase())){err.textContent='Этот тег уже есть. Выберите его в списке.';return}
+ sending=cancel.disabled=save.disabled=true;
+ try{
+ const {id}=await api('tags','POST',{label,color});
+ tagCatalog.push({id,label,color});selected.add(id);redraw();dialog.close()
+ }catch(e){err.textContent=e.message}
+ finally{sending=cancel.disabled=save.disabled=false}
+ };
+ document.body.append(dialog);dialog.showModal()
+}
 function pickTags(selected){
  const wrap=document.createElement('div');wrap.className='tagPicker';
- wrap.innerHTML='<strong>Теги</strong><div class="chips">'+(tagCatalog.map(t=>tagChip(t,true,selected.has(t.id))).join('')||'<small>В каталоге пока нет тегов.</small>')+'</div>';
- wrap.querySelectorAll('button').forEach(button=>button.onclick=()=>{
+ function redraw(){
+ wrap.innerHTML='<div class="sectionhead"><strong>Теги</strong>'+(permission.canManage?'<button type="button" class="primary createTag">+ Создать тег</button>':'')+'</div><div class="chips">'+tagCatalog.map(t=>tagChip(t,true,selected.has(t.id))).join('')+'</div><small>'+(tagCatalog.length?'Нажмите на тег, чтобы выбрать или снять его.':'В каталоге пока нет тегов.')+(permission.canManage?'':' Создавать теги могут владелец и администраторы.')+'</small>';
+ const create=wrap.querySelector('.createTag');
+ if(create)create.onclick=()=>inlineTag(selected,redraw);
+ wrap.querySelectorAll('button[data-tag]').forEach(button=>button.onclick=()=>{
  const id=button.dataset.tag;if(selected.has(id))selected.delete(id);else selected.add(id);
  button.setAttribute('aria-pressed',String(selected.has(id)))
- });
- $('#formFields').append(wrap)
+ })
+ }
+ redraw();$('#formFields').append(wrap)
 }
+
 async function tagManager(){
  if(!permission.canManage)return;
  tagCatalog=await api('tags');
  const d=document.createElement('dialog');d.className='labelDialog';
- d.innerHTML='<div class="sectionhead"><h2>Каталог тегов</h2><button type="button">Закрыть</button></div><p>Название и цвет изменятся во всех профилях и группах.</p><button class="primary" type="button">+ Новый тег</button><div class="labelRows"></div>';
+ d.innerHTML='<div class="sectionhead"><h2>Каталог тегов</h2><button type="button">Закрыть</button></div><p>Название и цвет изменятся во всех профилях и группах.</p><button class="primary" type="button">+ Создать тег</button><div class="labelRows"></div>';
+ if(!tagCatalog.length)d.lastElementChild.textContent='Тегов пока нет. Создайте первый тег кнопкой выше.';
  const [close,add]=d.querySelectorAll('button');close.onclick=()=>d.close();
  function edit(t={}){
  d.close();
@@ -692,29 +724,61 @@ async function assignGroup(id){
 }
 
 const baseGroups=['Секта','Племя','Банда'],creatures=['Человек','Призрак','Оборотень','Пустотелый','Гуль','Истинноверующий','Теург'];
-const groupKey=s=>String(s||'').trim().toLowerCase();
+let savedOptions=[];
+const cleanOption=s=>String(s||'').normalize('NFKC').replace(/[\u200B-\u200D\uFEFF]/gu,'').trim().replace(/\s+/gu,' ');
+const groupKey=s=>cleanOption(s).toLowerCase();
 const catalog={query:'',group:'',type:'',position:0};
-function groupNames(current=''){
- const values=new Map();
- for(const n of [...baseGroups,...rows.filter(d=>d.kind==='subject').map(d=>d.groupName),current])if(n&&!values.has(groupKey(n)))values.set(groupKey(n),n);
+function namesOf(kind,current=''){
+ const values=new Map(),group=kind==='group';
+ for(const n of [...(group?baseGroups:creatures),...savedOptions.filter(x=>x.kind===kind).map(x=>x.label),...rows.filter(d=>d.kind==='subject').map(d=>group?d.groupName:d.creature),current])if(n&&!values.has(groupKey(n)))values.set(groupKey(n),n);
  return [...values.values()]
 }
+const groupNames=current=>namesOf('group',current);
+const optionTitle=kind=>kind==='group'?'+ Создать группу':'+ Создать тип существа';
+function newOption(kind,select,inside){
+ const dialog=document.createElement('dialog');dialog.className='createChoice';
+ dialog.setAttribute('aria-labelledby','choiceTitle');
+ dialog.innerHTML='<form><h2 id="choiceTitle">'+optionTitle(kind).slice(2)+'</h2><label class="field">Название<input maxlength="64" required autocomplete="off"></label><p>Название появится в общем списке редакторов. Создавать дело для этого не нужно.</p><p role="alert"></p><div class="actions"><button type="submit" class="primary">Создать</button><button type="button">Отмена</button></div></form>';
+ const f=dialog.querySelector('form'),input=f.querySelector('input'),cancel=f.querySelector('[type=button]'),save=f.querySelector('[type=submit]'),err=f.querySelector('[role=alert]');
+ let sending=false;
+ cancel.onclick=()=>dialog.close();dialog.oncancel=e=>{if(sending)e.preventDefault()};
+ dialog.onclose=()=>{dialog.remove();if(select.isConnected)select.focus({preventScroll:true})};
+ f.onsubmit=async e=>{
+ e.preventDefault();if(sending)return;
+ const label=cleanOption(input.value);
+ if(!label||label.length>64){err.textContent='Введите название от 1 до 64 символов.';return}
+ if(namesOf(kind).some(x=>groupKey(x)===groupKey(label))){err.textContent='Такое название уже есть. Выберите его из списка.';return}
+ sending=save.disabled=cancel.disabled=true;
+ try{
+ const item=await api('options','POST',{kind,label});savedOptions.push(item);
+ const value=inside?(kind==='group'?'g:'+groupKey(item.label):item.label):'v:'+groupKey(item.label);
+ const opt=new Option(item.label,value);
+ select.insertBefore(opt,inside?null:select.querySelector('[value="none"]'));select.value=value;
+ if(!inside)select.dispatchEvent(new Event('change'));
+ dialog.close()
+ }catch(e){err.textContent=e.message}
+ finally{sending=save.disabled=cancel.disabled=false}
+ };
+ document.body.append(dialog);dialog.showModal();input.focus()
+}
 function classFields(d){
- return [field('Группа','groupChoice',d.groupName?'g:'+groupKey(d.groupName):'','select',[['','Без группы'],...groupNames(d.groupName).map(n=>['g:'+groupKey(n),n]),[':custom:','Указать свою…']]),field('Название своей группы','customGroup',''),field('Тип существа','creature',d.creature||'','select',[['','Не указан'],...creatures.map(n=>[n,n])])]
+ return [field('Группа','groupChoice',d.groupName?'g:'+groupKey(d.groupName):'','select',[['','Без группы'],...groupNames(d.groupName).map(n=>['g:'+groupKey(n),n])]),field('Тип существа','creature',d.creature||'','select',[['','Не указан'],...namesOf('creature',d.creature).map(n=>[n,n])])]
 }
 function wireGroup(){
- const f=$('#editor'),choice=f.elements.groupChoice,other=f.elements.customGroup;
- if(!choice)return;
- other.maxLength=64;
- function sync(){const custom=choice.value===':custom:';other.parentElement.hidden=!custom;other.disabled=!custom;other.required=custom}
- choice.onchange=()=>{sync();if(other.required)other.focus()};sync()
+ const f=$('#editor');
+ for(const [kind,name] of [['group','groupChoice'],['creature','creature']]){
+ const sel=f.elements[name];if(!sel)continue;
+ const b=document.createElement('button');b.type='button';b.className='inlineChoice';b.textContent=optionTitle(kind);b.onclick=()=>newOption(kind,sel,true);
+ const wrap=document.createElement('div');wrap.className='choiceWrap';const label=sel.parentElement;label.replaceWith(wrap);wrap.append(label,b)
+ }
 }
 function filters(){
- function select(id,title,items,blank){
- return '<select aria-label="'+title+'" id="'+id+'"><option value="">'+title+'</option>'+items.map(x=>'<option value="v:'+esc(groupKey(x))+'">'+esc(x)+'</option>').join('')+'<option value="none">'+blank+'</option></select>'
+ function select(id,title,items,blank,kind){
+ return '<select aria-label="'+title+'" id="'+id+'"><option value="">'+title+'</option>'+(archiveLevel()>=3?'<option value="create">'+optionTitle(kind)+'</option>':'')+items.map(x=>'<option value="v:'+esc(groupKey(x))+'">'+esc(x)+'</option>').join('')+'<option value="none">'+blank+'</option></select>'
  }
- return select('groupFilter','Все группы',groupNames(),'Без группы')+select('typeFilter','Все типы',creatures,'Не указан')
+ return select('groupFilter','Все группы',groupNames(),'Без группы','group')+select('typeFilter','Все типы',namesOf('creature'),'Не указан','creature')
 }
+
 function grouped(items){
  const groups=new Map();
  for(const d of items){const k=groupKey(d.groupName);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(d)}
@@ -738,7 +802,14 @@ function showRegistry(t){
  if(subject){
  q.value=catalog.query;group.value=catalog.group;type.value=catalog.type;
  if(group.selectedIndex<0)group.value='';
- group.onchange=type.onchange=change;
+ group.onchange=type.onchange=e=>{
+ const sel=e.target;
+ if(sel.value==='create'){
+ sel.value=sel===group?catalog.group:catalog.type;
+ newOption(sel===group?'group':'creature',sel,false);return
+ }
+ change()
+ };
  list.onscroll=()=>{if(list.isConnected)catalog.position=list.scrollTop}
  }
  filter();if(subject)list.scrollTop=catalog.position
@@ -748,7 +819,7 @@ function card(d){return '<button class="record" data-act="open" data-id="'+esc(d
  async function render(t){closeGallery();if(tab==='channels')wipeChannel();tab=t;detail=null;nav();const w=$('#main');w.innerHTML=head(labels[t], 'Загрузка…');try{
  if(t==='channels')return showChannel(visibleUnits()[0]);
  if(t==='home'){w.innerHTML=head('Оперативный терминал','','','First Light')+'<section class="hero"><div class="heroMark" aria-hidden="true"></div><div><div class="eyebrow">SECURE CONNECTION / First Light</div><h2>Добро пожаловать, '+esc(me.alias)+'</h2><p>Доступ определяется уровнем допуска. Изменения видны команде.</p>'+badge(me.clearance)+'</div></section>'+accountButtons()+(visibleUnits().length?'<section class="panel unitTabs"><h2>Каналы отделов</h2><div class="actions">'+visibleUnits().map(k=>btn(divisions[k][0],'switchUnit',k)).join('')+'</div></section>':'')+(!me.id?'':me.clearance===0&&!permission.canManage&&!visibleUnits().length?empty('Доступ ожидает подтверждения','Владелец или администратор назначит вам допуск.'):'<div class="cards">'+['staff','subject','lessons','logs','members'].filter(k=>k==='logs'?permission.canLogs:k==='members'?permission.canManage:k==='lessons'?archiveLevel()>=1:archiveLevel()>=2).map(k=>'<button class="module" data-nav="'+k+'"><span class="moduleIcon">'+({staff:'☷',subject:'◈',lessons:'▤',logs:'≡',members:'⚙'}[k])+'</span><h3>'+labels[k]+'</h3><p>'+({staff:'Личные дела и сведения об оперативниках',subject:'Аномальные существа и лица интереса',lessons:'Лекции, регламенты и инструкции',logs:'История архива',members:'Назначение допусков и администраторов'}[k])+'</p><small>ОТКРЫТЬ РАЗДЕЛ</small></button>').join('')+'</div>');return;}
- if(t==='staff'||t==='subject'){[rows,tagCatalog]=await Promise.all([api('dossiers?kind='+t),api('tags')]);w.innerHTML=head(labels[t],t==='staff'?'Реестр сотрудников и оперативников':'Досье на аномальные существа и лица интереса',(permission.canManage?btn('Теги','tagManager'):'')+(archiveLevel()>=3?btn('+ Новое дело','new','','primary'):''))+'<div class="search"><input id="filter" placeholder="'+(t==='subject'?'Поиск по имени или позывному…':'Поиск по имени, позывному, категории…')+'">'+(t==='subject'?filters():'')+'<span id="count"></span></div><div class="records" id="list" tabindex="0" role="region" aria-label="Карточки реестра"></div>';showRegistry(t);return;}
+ if(t==='staff'||t==='subject'){[rows,tagCatalog,savedOptions]=await Promise.all([api('dossiers?kind='+t),api('tags'),t==='subject'&&archiveLevel()>=3?api('options'):[]]);w.innerHTML=head(labels[t],t==='staff'?'Реестр сотрудников и оперативников':'Досье на аномальные существа и лица интереса',(permission.canManage?btn('Теги','tagManager'):'')+(archiveLevel()>=3?btn('+ Новое дело','new','','primary'):''))+'<div class="search"><input id="filter" placeholder="'+(t==='subject'?'Поиск по имени или позывному…':'Поиск по имени, позывному, категории…')+'">'+(t==='subject'?filters():'')+'<span id="count"></span></div><div class="records" id="list" tabindex="0" role="region" aria-label="Карточки реестра"></div>';showRegistry(t);return;}
  if(t==='lessons'){rows=await api('lessons');w.innerHTML=head('Учебный центр','База знаний для сотрудников и новобранцев',archiveLevel()>=4?btn('+ Добавить лекцию','lessonNew','','primary'):'')+'<div class="records">'+(rows.length?rows.map(l=>'<button class="record" data-act="lessonOpen" data-id="'+esc(l.id)+'"><div class="record-top"><span class="mono">'+esc(l.category||'Обучение')+'</span>'+badge(l.clearance)+'</div><h3>'+esc(l.title)+'</h3><p>Учебный материал</p></button>').join(''):empty('Учебных материалов пока нет','Здесь будут лекции и регламенты, добавленные руководством.'))+'</div>';return;}
  if(t==='logs'){rows=await api('logs');w.innerHTML=head('Журнал действий','Доступ О4–О5 и администраторы. Последние 2000 событий.')+'<div class="panel table-wrap"><table><thead><tr><th>Время</th><th>Сотрудник</th><th>Действие</th><th>Объект</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(fmt(r.created_at))+'</td><td>'+esc(r.actor)+'</td><td>'+esc(r.action)+'</td><td class="mono">'+esc(r.object_type)+' · '+esc(r.object_id.slice(0,8))+'</td></tr>').join('')+'</tbody></table>'+(rows.length?'':empty('Журнал пока пуст','Действия появятся автоматически.'))+'</div>';return;}
  if(t==='members'){rows=await api('members');const bans=me.owner?await api('networks'):[];w.innerHTML=head('Допуски и персонал','Допуск определяет доступ к материалам. Роль администратора назначает только владелец.',btn('Теги','tagManager')+(me.owner?btn('Пригласить','invite','','primary'):''))+'<div class="panel table-wrap"><table><thead><tr><th>Позывной</th><th>Допуск</th><th>Роль</th><th>Отделы</th><th>Действия</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.alias)+'</td><td>'+badge(r.clearance)+'</td><td>'+ (r.blocked?'Заблокирован':r.owner?'Владелец':r.admin?'Администратор':r.clearance?'Сотрудник':'Ожидает допуска')+'</td>'+unitCell(r)+'<td>'+(!r.owner&&r.id!==me.id&&(me.owner||!r.admin)?(r.blocked?btn('Разблокировать','unblock',r.id):btn('Изменить','memberEdit',r.id)+(me.owner&&r.unbound?btn('Новая ссылка','reissue',r.id):'')+btn('Заблокировать','block',r.id))+btn('Удалить','memberDelete',r.id,'danger'):'—')+'</td></tr>').join('')+'</tbody></table></div>'+(me.owner?'<section class="panel" style="margin-top:20px"><h3>Баны</h3><p>Доступны только отдельные подтверждённые сети за последние 7 дней. Общий адрес может затронуть других людей. Снятие запрета не разблокирует аккаунт.</p>'+(bans.map(x=>'<div class="report">'+esc(x.label)+' · '+fmt(x.since)+' '+btn('Снять запрет','lift',x.id)+'</div>').join('')||'<p>Активных запретов нет.</p>')+'</section>':'');return;}
@@ -806,7 +877,7 @@ function subjectStatus(d){
  else if(!options.some(([k])=>k===d.status))options.unshift([d.status,'Прежний статус · '+d.status]);
  return field('Статус','status',d.status||'','select',options)
 }
-async function dossierForm(d={kind:tab,clearance:2}){const editor=archiveEditor.bind(null,d);await editor(d.id?'Редактирование дела':'Новое дело',[field(d.kind==='subject'?'Имя, фамилия':'Имя / обозначение','name',d.name),...(d.kind==='subject'?classFields(d):[]),...(d.kind==='subject'?profileInfo.map(([key,label,type])=>field(label,key,d.profile?.[key]??'',type)):[]),...(d.kind==='subject'?[]:[field('Категория / специализация','category',d.category)]),field('Позывной / второе имя','callsign',d.callsign),field(d.kind==='subject'?'Статус внутри секты/племени':'Звание / должность','rank',d.rank),d.kind==='subject'?subjectStatus(d):field('Статус','status',d.status||'Активен'),...(d.kind==='staff'?[]:[field('Дата последней встречи / задержания','last_caught',d.last_caught,'date')]),field('Минимальный допуск','clearance',d.clearance,'select',optionLevels(2)),field(d.kind==='subject'?'Приметы, отличительные черты':'Особые приметы','signs',d.signs,'textarea'),field('Описание и дополнительные сведения','description',d.description,'textarea')],async v=>{v.kind=d.kind;if(d.kind==='subject'){v.unifiedTraits=true;v.groupName=v.groupChoice===':custom:'?v.customGroup.trim():groupNames(d.groupName).find(g=>'g:'+groupKey(g)===v.groupChoice)||'';delete v.groupChoice;delete v.customGroup;v.profile={};for(const [key] of profileInfo){v.profile[key]=v[key]||'';delete v[key]}}let r=await api('dossiers'+(d.id?'/'+d.id:''),d.id?'PUT':'POST',v);await openD(r.id)});if(d.kind==='subject'){wireBirth();wireGroup();$('#editor [name=signs]').maxLength=12000}}
+async function dossierForm(d={kind:tab,clearance:2}){const editor=archiveEditor.bind(null,d);await editor(d.id?'Редактирование дела':'Новое дело',[field(d.kind==='subject'?'Имя, фамилия':'Имя / обозначение','name',d.name),...(d.kind==='subject'?classFields(d):[]),...(d.kind==='subject'?profileInfo.map(([key,label,type])=>field(label,key,d.profile?.[key]??'',type)):[]),...(d.kind==='subject'?[]:[field('Категория / специализация','category',d.category)]),field('Позывной / второе имя','callsign',d.callsign),field(d.kind==='subject'?'Статус внутри секты/племени':'Звание / должность','rank',d.rank),d.kind==='subject'?subjectStatus(d):field('Статус','status',d.status||'Активен'),...(d.kind==='staff'?[]:[field('Дата последней встречи / задержания','last_caught',d.last_caught,'date')]),field('Минимальный допуск','clearance',d.clearance,'select',optionLevels(2)),field(d.kind==='subject'?'Приметы, отличительные черты':'Особые приметы','signs',d.signs,'textarea'),field('Описание и дополнительные сведения','description',d.description,'textarea')],async v=>{v.kind=d.kind;if(d.kind==='subject'){v.unifiedTraits=true;v.groupName=groupNames(d.groupName).find(g=>'g:'+groupKey(g)===v.groupChoice)||'';delete v.groupChoice;v.profile={};for(const [key] of profileInfo){v.profile[key]=v[key]||'';delete v[key]}}let r=await api('dossiers'+(d.id?'/'+d.id:''),d.id?'PUT':'POST',v);await openD(r.id)});if(d.kind==='subject'){wireBirth();wireGroup();$('#editor [name=signs]').maxLength=12000}}
  async function reportForm(d,r={}){await archiveEditor({...r,dossier_id:d.id},r.id?'Редактировать материал':'Новый материал',[field('Тип','kind',r.kind||'interrogation','select',Object.entries(rtypes)),field('Заголовок','title',r.title),field('Дата события','event_date',r.event_date,'date'),field('Закрепить вверху','pinned',r.pinned,'checkbox'),field('Содержимое','body',r.body,'textarea')],async v=>{v.dossier_id=d.id;await api('reports'+(r.id?'/'+r.id:''),r.id?'PUT':'POST',v);await openD(d.id)});}
  function lessonForm(l={}){form(l.id?'Изменить материал':'Новый учебный материал',[field('Заголовок','title',l.title),field('Раздел','category',l.category||'Вводный курс'),field('Минимальный допуск','clearance',l.clearance||1,'select',optionLevels()),field('Текст лекции','body',l.body,'textarea')],async v=>{await api('lessons'+(l.id?'/'+l.id:''),l.id?'PUT':'POST',v);await render('lessons')});}
  async function openL(id){let l=await api('lessons/'+id);detail=l;$('#main').innerHTML=head(esc(l.title),esc(l.category),btn('Назад','back')+(archiveLevel()>=4?btn('Редактировать','lessonEdit',id,'primary')+btn('Удалить','lessonDelete',id,'danger'):''))+'<div class="panel lesson">'+badge(l.clearance)+'<div class="plain">'+formatted(l.body)+'</div></div>'}
