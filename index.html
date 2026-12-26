@@ -106,7 +106,7 @@ async function showChannel(key,topic='',page=0,quiet=false){
  const title=guide?guides[guide][0]:topic?esc(d.root.title):'Отдел «'+divisions[key][0]+'»';
  const writable=visibleUnits().includes(key);
  const tools=guide?(writable?btn('Добавить публикацию','guideNew','','primary'):'<span class="tag">Только чтение</span>'):!writable?(topic?btn('Все темы','switchUnit',key):'')+'<span class="tag">Только чтение</span>':topic?btn('Все темы','switchUnit',key)+btn('Ответить','respond',topic,'primary'):btn('Создать тему','newTopic','','primary');
- let result='<div class="actions unitTabs">'+switches+'</div>'+head(title,topic?'Отдел «'+divisions[key][0]+'»':divisions[key][1],tools);
+ let result='<div class="actions unitTabs">'+switches+'</div>'+head(title,topic?'Отдел «'+divisions[key][0]+'»':'',tools);
  if(!topic||guide)result+=guideMenu(guide);
  if(guide)result+=guideContent(d,guide,writable);else{
  discussionItems=topic?[d.root,...d.items]:[];if(topic)result+=postHTML(d.root,true)+'<h2 class="replyTitle">Ответы</h2>';
