@@ -404,7 +404,47 @@ nav button,.unitTabs button,.clearance,.tag,.chip,#entryTabs button{font-weight:
 nav button,.unitTabs button,.fileAlias,.postMeta,.reportMeta,.contactLine,.fileBody footer,.fileState,.eyebrow{overflow-wrap:anywhere;white-space:normal}
 nav button{font-size:14px;line-height:1.45}
 @media(max-width:520px){.unitTabs button{padding-inline:10px;font-size:13px}#entryTabs button{font-size:13px}.eyebrow{letter-spacing:.11em}}
-</style></head><body><div class="gate panel" id="gate"><span class="heroMark" aria-hidden="true"></span><div class="eyebrow">First Light</div><h1>Защищённый терминал</h1><div id="entryTabs" role="group" aria-label="Доступ к архиву"><button type="button" data-account="login">Вход</button><button type="button" data-account="register">Регистрация</button></div><div id="entryBody"></div><button id="entryOwner" data-account="activate" hidden>Привязать владельца</button><div id="diagnosis" hidden><p id="gateMessage" role="alert"></p><div class="actions"><button id="recheck">Повторить подключение</button><button id="clearSession" hidden>Забыть сеанс в этой вкладке</button></div><p><a id="probe" target="_blank" rel="noopener noreferrer">Проверить сервер ↗</a></p><p>Если проверка не открывается, попробуйте другую сеть. Если видите «Сервер доступен», вернитесь сюда и повторите подключение.</p></div></div><div id="shell" class="shell" hidden><aside><div class="brand"><div class="mark" aria-hidden="true"></div><div><strong>First Light</strong><small>База данных</small></div></div><nav id="nav"></nav><div class="identity"><div id="identity"></div><button data-act="profile">Мой профиль</button><button data-act="refresh">Обновить</button><button id="leave">Выйти</button><button id="ownerLogin" data-account="activate" hidden>Привязать владельца</button></div></aside><main class="main" id="main"></main></div><dialog id="dialog"><div class="sectionhead"><h2 id="modalTitle"></h2><button data-act="cancel">×</button></div><form id="editor"><div class="formfields" id="formFields"></div><div class="actions"><button class="primary" id="save" type="submit">Сохранить</button></div></form></dialog><div id="notice" role="status" hidden></div><dialog id="accountBox" style="max-width:460px"><form id="accountForm"><div class="eyebrow">First Light</div><h2 id="accountTitle"></h2><p id="accountHint"></p>
+.unitSections{padding:10px 0 16px;border-bottom:1px solid #334964;margin-bottom:20px}
+.unitSections button,.spaceBody button,.unitWriter button{font-size:14px;overflow-wrap:anywhere;white-space:normal}
+.unitSections button{font-family:var(--mono)}
+.spaceBody{padding-bottom:18px}
+.folderTabs{display:flex;align-items:stretch;gap:10px;overflow:auto;max-width:100%;padding:5px 3px 12px;margin:12px 0;scrollbar-color:#526f97 #111f37}
+.folderTabs button{text-align:left;flex:0 0 auto;min-width:125px;max-width:min(290px,84%);background:#102038;border-radius:8px;white-space:normal}
+.folderTabs button[aria-pressed=true]{background:linear-gradient(125deg,#2c476a,#192e4c);border-color:#cfe0f8;box-shadow:inset 0 3px #dceaff}
+.folderTabs .chips:not(:empty){display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.unitPage{max-width:940px;padding-bottom:24px;overflow-wrap:anywhere}
+.unitPage section+section{margin-top:24px;border-top:1px solid #2e4566;padding-top:20px}
+.unitPage .plain{font-size:17px;line-height:1.75;color:#e3edff}
+.unitPage .actions{margin-top:18px}
+.unitShot{display:block;width:fit-content;max-width:100%;padding:0;overflow:hidden;border-radius:9px;margin:14px 0;cursor:zoom-in}
+.unitShot img{display:block;max-height:56vh;max-width:100%;object-fit:contain}
+.unitWriter textarea{width:100%;resize:vertical;min-height:180px;line-height:1.6}
+.unitWriter .thumbs{margin-block:14px}
+.unitWriter small{color:#b4c8e5}
+@media(max-width:600px){.unitSections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.unitSections button{padding:8px 5px;font-size:13px}.spaceBody .actions button{max-width:100%}.unitPage .plain{font-size:16px}}
+
+.workspace{min-width:0;align-self:start}
+.agentBar{max-width:1450px;margin:0 auto;width:100%;display:flex;align-items:center;justify-content:flex-end;gap:8px;padding:12px 45px 0}
+.agentBar #identity{display:flex;width:auto;min-width:0;align-items:center;flex-wrap:nowrap;gap:10px}
+.agentBar #identity strong{font:600 14px/1.35 var(--mono);letter-spacing:.015em;overflow-wrap:anywhere;color:#e6effc;min-width:0}
+.agentBar #identity span{flex:none}
+.agentBar .gear{flex:none;display:grid;place-items:center;width:40px;height:40px;min-height:40px;padding:0;background:transparent;color:#bfd0e9;border:1px solid transparent;border-radius:10px}
+.agentBar .gear:hover,.agentBar .gear:focus-visible{background:#1b3150;border-color:#516b91;color:white}
+.workspace .main{padding-top:6px}
+#profileActions{margin-top:22px;border-top:1px solid #354766;padding-top:18px}
+#profileActions [hidden],#profileActions[hidden]{display:none!important}
+#profileActions #leave{color:#ffb6bf;margin-left:auto}
+@media(min-width:851px) and (min-height:520px){
+ .workspace:has(.main>#list.records){height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr)}
+ .workspace .main:has(>#list.records){height:100%;min-height:0}
+}
+@media(max-width:1150px){.agentBar{padding-inline:26px}}
+@media(max-width:850px){
+ .workspace{display:contents}.agentBar{grid-row:1;padding:6px 12px;background:#080f22;gap:4px}
+ .agentBar #identity strong{font-size:13px}.agentBar .gear{width:44px;height:44px}
+ .shell aside{grid-row:2}.main{grid-row:3;padding-top:16px}
+}
+</style></head><body><div class="gate panel" id="gate"><span class="heroMark" aria-hidden="true"></span><div class="eyebrow">First Light</div><h1>Защищённый терминал</h1><div id="entryTabs" role="group" aria-label="Доступ к архиву"><button type="button" data-account="login">Вход</button><button type="button" data-account="register">Регистрация</button></div><div id="entryBody"></div><button id="entryOwner" data-account="activate" hidden>Привязать владельца</button><div id="diagnosis" hidden><p id="gateMessage" role="alert"></p><div class="actions"><button id="recheck">Повторить подключение</button><button id="clearSession" hidden>Забыть сеанс в этой вкладке</button></div><p><a id="probe" target="_blank" rel="noopener noreferrer">Проверить сервер ↗</a></p><p>Если проверка не открывается, попробуйте другую сеть. Если видите «Сервер доступен», вернитесь сюда и повторите подключение.</p></div></div><div id="shell" class="shell" hidden><aside><div class="brand"><div class="mark" aria-hidden="true"></div><div><strong>First Light</strong><small>База данных</small></div></div><nav id="nav"></nav></aside><div class="workspace"><header class="agentBar"><div id="identity"></div><button class="gear" type="button" aria-label="Настройки профиля" title="Настройки" data-act="profile"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.2 2.8 3-1.3 2.3.8 2 2.3.6v3.7l-2.6.6-1 2 1.1 2.2-2.8 2.8-2.3-1.3-2 .8-.6 2.5H10l-.6-2.5-2-.9-2.3 1.3-2.8-2.9 1.3-2.3-.8-2L.5 15v-3.7l2.6-.6 1-2L3 6.5l2.8-2.8 2.3 1.4 1.4-.7Z" transform="translate(1 0) scale(.9 .86)"/><circle cx="12" cy="12" r="3.5"/></svg></button></header><main class="main" id="main"></main></div></div><dialog id="dialog"><div class="sectionhead"><h2 id="modalTitle"></h2><button data-act="cancel">×</button></div><form id="editor"><div class="formfields" id="formFields"></div><div class="actions"><button class="primary" id="save" type="submit">Сохранить</button></div></form><div class="actions" id="profileActions" hidden><button data-act="refresh">Обновить</button><button id="leave">Выйти</button><button id="ownerLogin" data-account="activate" hidden>Привязать владельца</button></div></dialog><div id="notice" role="status" hidden></div><dialog id="accountBox" style="max-width:460px"><form id="accountForm"><div class="eyebrow">First Light</div><h2 id="accountTitle"></h2><p id="accountHint"></p>
 <label class="field" id="codeField" hidden>Одноразовый код<input id="ownerCode" type="password" maxlength="64" autocomplete="off" spellcheck="false"></label><label class="field" id="aliasField">Позывной<input id="accountAlias" autocomplete="username" required maxlength="60"></label>
 <label class="field" id="discordField" hidden>Имя пользователя Discord<input id="accountDiscord" placeholder="@sever.01" autocapitalize="none" autocomplete="off" spellcheck="false" disabled><small class="discordHint">Например, @sever.01 или sever.01. Контакт виден вам, владельцу и администраторам. Принадлежность аккаунта не проверяется.</small></label>
 <label class="field" style="margin-top:14px">Пароль<input id="accountPass" type="password" autocomplete="current-password" maxlength="256" required></label>
@@ -813,19 +853,19 @@ function addEditor(area){
 
 function guideContent(d,k,writable){
  guideItems=d.items;
- return '<div class="stream">'+d.items.map(x=>'<article class="panel message">'+meta(x)+(x.revision>1?'<small>Обновлено · '+esc(fmt(x.updated_at))+'</small>':'')+'<h3>'+esc(x.title)+'</h3><div class="plain">'+formatted(x.message)+'</div>'+photoButton(x)+pinButton(x)+(writable&&(x.mine||moderate())?btn('Редактировать','guideEdit',x.id):'')+(moderate()?btn('Удалить','channelDelete',x.id,'danger'):'')+'</article>').join('')+'</div>'+(d.items.length?'':empty('Публикаций пока нет',writable?(board==='firstlight'&&k==='about'?'Здесь будут общие сведения для всех отделов.':guides[k][1]):'Здесь появятся публикации участников отдела.'))
+ return '<div class="stream">'+d.items.map(x=>'<article class="panel message">'+meta(x)+(x.revision>1?'<small>Обновлено · '+esc(fmt(x.updated_at))+'</small>':'')+'<h3>'+esc(x.title)+'</h3><div class="plain">'+formatted(x.message)+'</div>'+photoButton(x)+pinButton(x)+(writable&&(x.mine||moderate())?btn('Редактировать','guideEdit',x.id):'')+(moderate()?btn('Удалить','channelDelete',x.id,'danger'):'')+'</article>').join('')+'</div>'+(d.items.length?'':empty('Публикаций пока нет',writable?(board==='firstlight'&&k==='about'?'Здесь будут общие сведения для всех отделов.':folderSection(k)?'Добавьте первую запись в эту вкладку.':guides[k][1]):'Здесь появятся публикации участников отдела.'))
 }
 async function guideEditor(id){
  const unit=board,k=thread.slice(6),page=part,x=guideItems.find(v=>v.id===id);
- if(!guides[k]||!visibleUnits().includes(unit)||(id&&(!x||(!x.mine&&!moderate()))))return;
- await photoForm(x,(x?'Редактировать · ':'Добавить · ')+(unit==='firstlight'&&k==='about'?'О программе':guides[k][0]),[field('Заголовок','title',x?.title||''),field('Текст и ссылки (https://…)','message',x?.message||'','textarea')],async v=>{
+ if(!guideName(k)||!visibleUnits().includes(unit)||(id&&(!x||(!x.mine&&!moderate()))))return;
+ await photoForm(x,(x?'Редактировать · ':'Добавить · ')+(unit==='firstlight'&&k==='about'?'О программе':guideName(k)),[field('Заголовок','title',x?.title||''),field('Текст и ссылки (https://…)','message',x?.message||'','textarea')],async v=>{
  try{await api('channels/'+unit+'?guide='+k,'POST',{...v,...(x?{id:x.id,revision:x.revision}:{})});
  if(board===unit&&thread==='guide:'+k)await showChannel(unit,thread,x?page:0)}
  catch(e){if(e.status===403)refreshAccess(e.message);else if(e.status!==409)alert(e.message);throw e}
  })
 }
 
-function wipeChannel(){closeGallery();discussionItems=[];guideItems=[];
+function wipeChannel(){space=null;aboutDraft=null;aboutStamp='';$('#main').hidden=false;closeGallery();discussionItems=[];guideItems=[];
  epoch++;board='';thread='';part=0;
  if(tab==='channels'){
  $('#main').replaceChildren();detail=null;rows=[];
@@ -852,29 +892,147 @@ function postHTML(x,root){
  const quote=!root&&x.parent!==thread?'<blockquote>'+(x.replying_to?esc(x.replying_to)+' · '+formatted(x.excerpt,true):'Ответ удалён')+'</blockquote>':'';
  return '<article class="panel message">'+meta(x)+quote+'<div class="plain">'+formatted(x.message)+'</div>'+photoButton(x)+pinButton(x)+(visibleUnits().includes(board)?btn('Ответить','respond',x.id):'')+manageButtons(x)+'</article>'
 }
+const workspaces={registry:'Реестр',research:'Разработки',database:'База данных отдела'};
+let space=null,aboutDraft=null,aboutStamp='';
+const sectionOf=()=>thread.slice(6);
+const folderSection=k=>k.startsWith('tab-');
+const spaceUrl=(unit,k)=>'channels/'+unit+'?space='+k;
+const guideName=k=>folderSection(k)?'Запись':guides[k]?.[0];
+function localMenu(active){
+ const names={about:'Об отделе',...(board==='horizon'?{research:'Разработки'}:{}),registry:'Реестр',database:'База данных отдела',protocols:'Протоколы'};
+ return '<div class="actions unitSections">'+Object.entries(names).map(([id,title])=>btn(title,'guide',id,id===active?'primary':'')).join('')+'</div>'
+}
+function spaceHeader(s){
+ const agent=s.kind==='registry',current=s.current;
+ let html='<div class="spaceBody"><div class="actions">'+btn(agent?'+ Добавить агента':'+ Создать вкладку','spaceCreate','','primary')+
+ (canCreateTag()?btn('Теги отдела','spaceTags'):'')+
+ (agent?btn('Прежние материалы','guide','resources'):'')+'</div>';
+ if(!s.folders.length)return html+'<p>'+(agent?'Добавьте самостоятельную карточку или свяжите её с доступным личным делом.':'Создайте первую вкладку, чтобы хранить в ней отдельные записи.')+'</p></div>';
+ html+='<div class="folderTabs">'+s.folders.map(f=>'<button data-act="spaceOpen" data-id="'+f.id+'" aria-pressed="'+(current?.id===f.id)+'"><strong>'+esc(f.label)+'</strong><span class="chips">'+s.tags.filter(t=>tagIds(f.tags).includes(t.id)).map(t=>tagChip(t)).join('')+'</span></button>').join('')+'</div>';
+ if(!current)return html+'</div>';
+ return html+'<div class="actions">'+(current.staffId?btn('Личное дело · '+esc(current.staffName),'spaceStaff',current.staffId):'')+
+ btn('+ Добавить запись','guideNew','','primary')+((current.mine||moderate())?btn(agent?'Изменить агента':'Изменить вкладку','spaceEdit',current.id):'')+(moderate()&&!guideItems.length&&!part?btn('Удалить пустую вкладку','spaceRemove',current.id,'danger'):'')+'</div></div>'
+}
+async function spaceEdit(id){
+ const s=space,unit=board,n=epoch,x=s.folders.find(f=>f.id===id),agent=s.kind==='registry';
+ if(id&&!x||x&&!x.mine&&!moderate())return;
+ const staff=agent&&archiveLevel()>=2?await api('dossiers?kind=staff'):null;
+ if(n!==epoch||unit!==board)return;
+ const chosen=new Set(tagIds(x?.tags));
+ form(agent?'Агент · '+unitName(unit):workspaces[s.kind],[field(agent?'Имя или позывной в реестре':'Название вкладки','label',x?.label||''),...(staff?[field('Связь с личным составом','staffId',x?.staffId||'','select',[['',x&&!x.staffId?'Без изменения связи':'Без связи'],...staff.map(d=>[d.id,d.name+(d.callsign?' · '+d.callsign:'')])])]:[])],async v=>{
+ if(v.staffId===(x?.staffId||''))delete v.staffId;
+ const result=await api(spaceUrl(unit,s.kind),'POST',{action:'folder',label:v.label,tags:[...chosen],...(v.staffId===undefined?{}:{staffId:v.staffId}),...(x?{id:x.id,revision:x.revision}:{})});
+ if(board===unit)await showChannel(unit,'guide:tab-'+result.id)
+ });
+ $('#editor').elements.label.maxLength=90;
+ const row=document.createElement('div');row.className='wide tagPicker';row.style.gridColumn='1/-1';
+ row.innerHTML=(agent?'<p>Имя в реестре видно всему отделу. Ссылка на личное дело видна только при наличии допуска.</p>':'')+'<h3>Теги отдела</h3><div class="chips">'+s.tags.map(t=>tagChip(t,true,chosen.has(t.id))).join('')+'</div>'+(s.tags.length?'':'<p>'+(canCreateTag()?'Создайте первый тег через «Теги отдела».':'Теги ещё не созданы.')+'</p>');
+ row.querySelectorAll('[data-tag]').forEach(b=>b.onclick=()=>{const id=b.dataset.tag;if(chosen.has(id))chosen.delete(id);else chosen.add(id);b.setAttribute('aria-pressed',String(chosen.has(id)))});
+ $('#formFields').append(row)
+}
+function spaceLabels(){
+ if(!canCreateTag()||!space)return;
+ const s=space,unit=board;
+ function edit(t){
+ form(t?'Изменить тег отдела':'Создать тег отдела',[field('Название','label',t?.label||''),field('Цвет','color',t?.color||'#3576A8')],async v=>{
+ await api(spaceUrl(unit,s.kind),'POST',{action:'label',label:v.label,color:v.color,...(t?{id:t.id,revision:t.revision}:{})});
+ if(board===unit)await showChannel(unit,thread,part)
+ });
+ $('#editor').elements.label.maxLength=40;mountPalette($('#editor'))
+ }
+ if(!s.tags.length||!moderate())return edit();
+ form('Теги · '+unitName(unit),[],async()=>{});
+ $('#save').hidden=true;$('#dialog').addEventListener('close',()=>{$('#save').hidden=false},{once:true});
+ $('#formFields').innerHTML='<div class="actions wide"><button class="primary" type="button">+ Создать тег</button>'+s.tags.map(t=>tagChip(t,true)).join('')+'</div>';
+ $('#formFields').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+ const t=s.tags.find(v=>v.id===b.dataset.tag);
+ $('#dialog').addEventListener('close',()=>{if(board===unit)edit(t)},{once:true});$('#dialog').close()
+ })
+}
+const mayDescribe=()=>moderate()||me.clearance>=4;
+function aboutText(x){
+ const used=new Set();
+ const image=i=>{if(used.has(i))return '';used.add(i);return '<button class="unitShot" data-slot="'+i+'" data-id="'+x.id+'" data-act="unitZoom">Загрузка фото…</button>'};
+ let html=x.message.split(/(\[фото:[1-5]\])/gi).map(t=>{
+ const m=/^\[фото:([1-5])\]$/i.exec(t);return m&&+m[1]<=x.photoCount?image(+m[1]-1):formatted(t)
+ }).join('');
+ for(let i=0;i<x.photoCount;i++)if(!used.has(i))html+=image(i);
+ return html
+}
+function aboutPage(items){
+ return '<div class="unitPage">'+(items.length?items.map(x=>'<section data-about="'+x.id+'">'+(x.title==='Об отделе'?'':'<h2>'+esc(x.title)+'</h2>')+'<div class="plain">'+aboutText(x)+'</div><div class="actions">'+(x.videoCount?btn('Видео · '+x.videoCount,'videos',x.id):'')+(mayDescribe()?btn('Редактировать','unitDescribe',x.id):'')+'</div></section>').join(''):'<section data-about=""><p>Описание пока не добавлено.</p>'+(mayDescribe()?btn('Добавить описание','unitDescribe','','primary'):'')+'</section>')+'</div>'
+}
+async function loadUnitPictures(items){
+ for(const x of items.filter(x=>x.photoCount)){
+ const el=$('[data-about="'+x.id+'"]');if(!el)continue;
+ try{const pics=await fetchPhotos(x);if(!el.isConnected)return;
+ el.querySelectorAll('.unitShot').forEach(b=>{const img=new Image();img.src=photoURL(pics[+b.dataset.slot]);img.alt='Фотография '+(+b.dataset.slot+1);b.replaceChildren(img)})}
+ catch{el.querySelectorAll('.unitShot').forEach(b=>b.textContent='Не удалось загрузить фото. Повторить')}
+ }
+}
+async function editDescription(id){
+ if(!mayDescribe()||aboutDraft||board==='firstlight')return;
+ const x=guideItems.find(v=>v.id===id),el=$('[data-about="'+id+'"]'),unit=board,n=epoch;
+ const pics=await fetchPhotos(x);if(n!==epoch||!el?.isConnected||aboutDraft)return;
+ aboutDraft=el;
+ el.innerHTML='<form class="unitWriter">'+(x?.title&&x.title!=='Об отделе'?'<label class="field">Заголовок<input name="title" maxlength="140" value="'+esc(x.title)+'"></label>':'')+'<label class="field">Текст описания<textarea name="message" rows="12"></textarea></label><div class="thumbs"></div><small>До пяти изображений. Нажмите «Вставить», чтобы поместить фото в текст. Остальные появятся под ним.</small><div class="actions"><input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden><button type="button" class="pick">Добавить фото</button><button type="submit" class="primary">Сохранить</button><button type="button" class="discard">Отмена</button></div><p role="alert"></p></form>';
+ const f=el.querySelector('form'),area=f.elements.message,pick=f.querySelector('.pick'),file=f.querySelector('[type=file]'),save=f.querySelector('[type=submit]'),err=f.querySelector('[role=alert]');
+ area.value=x?.message||'';addEditor(area);
+ function thumbs(){
+ const list=f.querySelector('.thumbs');list.replaceChildren();pick.disabled=pics.length>=5;pick.textContent='Добавить фото · '+pics.length+'/5';
+ pics.forEach((s,i)=>{const box=document.createElement('div'),img=new Image(),insert=document.createElement('button'),remove=document.createElement('button');
+ img.src=photoURL(s);img.alt='Фото '+(i+1);insert.type=remove.type='button';insert.textContent='Вставить';remove.textContent='Убрать';
+ insert.onclick=()=>{area.setRangeText('\n[фото:'+(i+1)+']\n',area.selectionStart,area.selectionEnd,'end');area.dispatchEvent(new Event('input'));area.focus()};
+ remove.onclick=()=>{pics.splice(i,1);area.value=area.value.replace(/\[фото:([1-5])\]/gi,(_,j)=>+j===i+1?'':'[фото:'+(+j>i+1?j-1:j)+']');area.dispatchEvent(new Event('input'));thumbs()};
+ box.append(img,insert,remove);list.append(box)})
+ }
+ thumbs();pick.onclick=()=>file.click();
+ file.onchange=async()=>{const files=Array.from(file.files);file.value='';if(files.length+pics.length>5){err.textContent='Не более пяти фото';return}
+ save.disabled=pick.disabled=true;err.textContent='Подготовка фото…';
+ try{for(const one of files)pics.push(await resizePhoto(one));err.textContent=''}catch(e){err.textContent=e.message}finally{save.disabled=false;thumbs()}};
+ f.querySelector('.discard').onclick=()=>{aboutDraft=null;showChannel(unit,'guide:about')};
+ f.onsubmit=async e=>{e.preventDefault();if(save.disabled)return;save.disabled=true;
+ try{await api('channels/'+unit+'?guide=about','POST',{title:f.elements.title?.value||'Об отделе',message:area.value,photos:pics,...(x?{id,revision:x.revision}:{})});if(el===aboutDraft){aboutDraft=null;await showChannel(unit,'guide:about');notice('Сохранено')}}
+ catch(e){err.textContent=e.message;if(e.status===403)refreshAccess(e.message)}finally{save.disabled=false}};
+ area.focus()
+}
 async function showChannel(key,topic='',page=0,quiet=false){
- if(!topic.startsWith('guide:')||!Object.hasOwn(guides,topic.slice(6)))topic='guide:about';
  if(!visibleUnits().includes(key))return refreshAccess('Доступ к отделу закрыт');
- if(!quiet)closeGallery();const n=++epoch;
- board=key;thread=topic;part=page;tab='channels';nav();
+ const local=key!=='firstlight';
+ let guide=topic.startsWith('guide:')?topic.slice(6):'about';
+ let kind=folderSection(guide)?space?.kind:Object.hasOwn(workspaces,guide)?guide:null;
+ if(!local&&kind||kind==='research'&&key!=='horizon'||local&&guide==='rules'||!kind&&!Object.hasOwn(guides,guide)){guide='about';kind=null}
+ if(aboutDraft){if(quiet)return;if(!confirm('Выйти без сохранения описания?'))return;aboutDraft=null}
+ if(!quiet){closeGallery();guideItems=[];discussionItems=[];aboutStamp=''}
+ const n=++epoch;
+ board=key;thread='guide:'+guide;part=page;tab='channels';nav();
  if(!quiet)$('#main').innerHTML=head('Каналы отделов','Загрузка…');
  try{
- const guide=topic.startsWith('guide:')?topic.slice(6):'';if(!quiet){guideItems=[];discussionItems=[];}
- const d=await api('channels/'+key+(guide?'?guide='+guide:'?topic='+encodeURIComponent(topic))+'&page='+page);
- if(n!==epoch||tab!=='channels'||document.hidden)return;const gallery=$('#gallery');if(gallery&&![d.root,...d.items].some(x=>x&&x.id===gallery.dataset.photo&&String(x.revision)===gallery.dataset.rev))closeGallery();
- const switches=visibleUnits().map(k=>btn(unitName(k),'switchUnit',k,k===key?'primary':'')).join('');
- const title=key==='firstlight'&&guide==='about'?'О программе':guide?guides[guide][0]:topic?esc(d.root.title):'Отдел «'+divisions[key][0]+'»';
- const writable=visibleUnits().includes(key);
- const tools=guide?(writable?btn('Добавить публикацию','guideNew','','primary'):'<span class="tag">Только чтение</span>'):!writable?(topic?btn('Все темы','switchUnit',key):'')+'<span class="tag">Только чтение</span>':topic?btn('Все темы','switchUnit',key)+btn('Ответить','respond',topic,'primary'):btn('Создать тему','newTopic','','primary');
- let result='<div class="actions unitTabs">'+switches+'</div>'+head(title,key==='firstlight'?'Первый свет · Все отделы':topic?'Отдел «'+divisions[key][0]+'»':'',tools);
- if(!topic||guide)result+=guideMenu(guide);
- if(guide)result+=guideContent(d,guide,writable);else{
- discussionItems=topic?[d.root,...d.items]:[];if(topic)result+=postHTML(d.root,true)+'<h2 class="replyTitle">Ответы</h2>';
- result+='<div class="stream">'+d.items.map(x=>topic?postHTML(x,false):'<button class="panel topic" data-act="topic" data-id="'+esc(x.id)+'">'+meta(x)+'<h3>'+esc(x.title)+'</h3><p>'+formatted(x.excerpt,true)+(x.videoCount?' · Видео: '+x.videoCount:'')+(x.photoCount?' · Фото: '+x.photoCount:'')+'</p><span>Ответов · '+Number(x.replies)+'</span></button>').join('')+'</div>';
- if(!d.items.length)result+=empty(topic?'Пока нет ответов':'Нет тем',!writable?'Публиковать сообщения могут участники отдела.':topic?'Ответьте на публикацию, чтобы начать обсуждение.':'Создайте первую тему для участников отдела.');
+ let s=null;
+ if(kind){
+ const data=await api(spaceUrl(key,kind));
+ if(n!==epoch||tab!=='channels'||document.hidden)return;
+ const current=data.folders.find(f=>'tab-'+f.id===guide)||data.folders[0];
+ s={...data,current,kind};guide=current?'tab-'+current.id:kind;thread='guide:'+guide
  }
+ const d=s&&!s.current?{items:[]}:await api('channels/'+key+'?guide='+guide+'&page='+page);
+ if(n!==epoch||tab!=='channels'||document.hidden||aboutDraft)return;
+ space=s;guideItems=d.items;
+ const gallery=$('#gallery');if(gallery&&!d.items.some(x=>x.id===gallery.dataset.photo&&String(x.revision)===gallery.dataset.rev))closeGallery();
+ const switches=visibleUnits().map(k=>btn(unitName(k),'switchUnit',k,k===key?'primary':'')).join('');
+ const overview=local&&guide==='about',legacy=local&&guide==='resources';
+ const title=kind?workspaces[kind]:legacy?'Прежние полезные материалы':!local&&guide==='about'?'О программе':guides[guide][0];
+ const tools=overview||kind||legacy?'':btn('Добавить публикацию','guideNew','','primary');
+ let result='<div class="actions unitTabs">'+switches+'</div>'+head(title,local?'Отдел «'+unitName(key)+'»':'Первый свет · Все отделы',tools);
+ result+=local?localMenu(kind||(legacy?'registry':guide)):guideMenu(guide);
+ if(s)result+=spaceHeader(s);
+ if(legacy)result+='<div class="actions">'+btn('К реестру','guide','registry')+'</div>';
+ if(overview)result+=aboutPage(d.items);
+ else if(!s||s.current)result+=guideContent(d,guide,true);
  if(page||d.more)result+='<div class="actions">'+(page?btn('Назад','channelPage',page-1):'')+(d.more?btn('Далее','channelPage',page+1):'')+'</div>';
- const w=$('#main');if(!quiet||w.innerHTML!==result)w.innerHTML=result;
+ const w=$('#main');if(quiet&&result===aboutStamp&&w.childElementCount)return;
+ aboutStamp=result;w.innerHTML=result;
+ if(overview)loadUnitPictures(d.items)
  }catch(e){if(n===epoch)refreshAccess(e.message)}
 }
 async function compose(parent){
@@ -898,13 +1056,13 @@ async function checkChannel(){
  if(n!==epoch||tab!=='channels')return;
  if(latest.guest||latest.me.id!==me.id||JSON.stringify(latest.departments)!==JSON.stringify(myUnits())||latest.me.admin!==me.admin||latest.me.clearance!==me.clearance){
  wipeChannel();location.reload();return}
- if(!$('#dialog').open&&board)await showChannel(board,thread,part,true)
+ if(aboutDraft)$('#main').hidden=false;else if(!$('#dialog').open&&board)await showChannel(board,thread,part,true)
  }catch(e){if(epoch===n)refreshAccess('Доступ к каналам не подтверждён')}
 }
 setInterval(checkChannel,8000);
 document.addEventListener('visibilitychange',()=>{
  if(tab!=='channels')return;
- if(document.hidden){closeGallery();epoch++;$('#main').replaceChildren();if($('#dialog').open)$('#dialog').style.visibility='hidden'}
+ if(document.hidden){closeGallery();epoch++;if(aboutDraft)$('#main').hidden=true;else $('#main').replaceChildren();if($('#dialog').open)$('#dialog').style.visibility='hidden'}
  else checkChannel().then(()=>{if(tab==='channels'){$('#dialog').style.visibility='';if(!$('#main').childElementCount&&board)showChannel(board,thread,part)}})
 });
 window.addEventListener('pagehide',()=>{if(tab==='channels')wipeChannel()});
@@ -941,7 +1099,7 @@ async function exchange(path,method,data){
  if(r.ok&&path.includes('&video=')&&/^video\/(mp4|webm)/.test(r.headers.get('content-type')||''))return {r,j:await r.blob()};
  const raw=await r.text();
  let j;try{j=JSON.parse(raw)}catch{throw Object.assign(Error('Сервер вернул неожиданный ответ (HTTP '+r.status+'). Проверьте доступ к серверу.'),{known:true})}
- if(!j||typeof j!=='object'||(r.ok&&path==='me'&&!j.me))throw Object.assign(Error('Неполный ответ сервера. Повторите попытку.'),{known:true});
+ if(!j||typeof j!=='object'||(r.ok&&method==='GET'&&path==='me'&&!j.me))throw Object.assign(Error('Неполный ответ сервера. Повторите попытку.'),{known:true});
  return {r,j}
  }catch(e){
  if(e.known)throw e;
@@ -963,17 +1121,17 @@ return j
 }finally{busy--}};
 const archiveLevel=()=>me.owner?5:me.clearance;const role=n=>n?'О'+n:'ОЖИДАНИЕ';const fmt=x=>x?new Date(x).toLocaleString('ru-RU'):'—';const badge=n=>[1,2,3,4,5].includes(Number(n))?'<span class="tag clearance" data-level="'+Number(n)+'">'+role(Number(n))+'</span>':'<span class="tag">'+role(n)+'</span>';const btn=(label,action,id='',className='')=>'<button class="'+className+'" data-act="'+action+'" data-id="'+esc(id)+'">'+label+'</button>';const empty=(title,desc)=>'<div class="empty"><div class="symbol">△</div><h3>'+title+'</h3><p>'+desc+'</p></div>';
  function notice(msg){let n=$('#notice');n.textContent=msg;n.hidden=false;setTimeout(()=>n.hidden=true,4500)}
- function nav(){let links=['home',...(visibleUnits().length?['channels']:[]),...(archiveLevel()>=2?['staff','subject']:[]),...(archiveLevel()>=1?['lessons']:[]),...(permission.canLogs?['logs']:[]),...(permission.canManage?['members']:[])];$('#nav').innerHTML=links.map(k=>'<button data-nav="'+k+'" class="'+(tab===k?'active':'')+'"><span>'+({channels:'◫',home:'⌂',staff:'☷',subject:'◈',lessons:'▤',logs:'≡',members:'⚙'}[k])+'</span>'+labels[k]+'</button>').join('');$('#identity').innerHTML='<strong>'+esc(me.alias)+'</strong><span>'+(me.clearance?badge(me.clearance):role(me.clearance))+(me.owner?' · ВЛАДЕЛЕЦ':me.admin?' · АДМИН':'')+'</span>';}
+ function nav(){let links=['home',...(visibleUnits().length?['channels']:[]),...(archiveLevel()>=2?['staff','subject']:[]),...(archiveLevel()>=1?['lessons']:[]),...(permission.canLogs?['logs']:[]),...(permission.canManage?['members']:[])];$('#nav').innerHTML=links.map(k=>'<button data-nav="'+k+'" class="'+(tab===k?'active':'')+'"><span>'+({channels:'◫',home:'⌂',staff:'☷',subject:'◈',lessons:'▤',logs:'≡',members:'⚙'}[k])+'</span>'+labels[k]+'</button>').join('');$('#identity').innerHTML=(me.clearance?badge(me.clearance):'<span class="tag">Ожидание</span>')+'<strong>Агент '+esc(me.alias)+'</strong>';}
  function head(title,subtitle,actions='',eyebrow='First Light / INTERNAL NETWORK'){return '<div class="headline"><div><div class="eyebrow">'+eyebrow+'</div><h1>'+title+'</h1>'+(subtitle?'<p>'+subtitle+'</p>':'')+'</div>'+(actions?'<div class="actions">'+actions+'</div>':'')+'</div>'}
  function field(label,name,value='',type='text',opts){return {label,name,value,type,opts}};const optionLevels=(min=1)=>Array.from({length:Math.max(0,archiveLevel()-min+1)},(_,i)=>[String(i+min),'О'+(i+min)]);
- function form(title,fields,onSave){$('#modalTitle').textContent=title;let f=$('#formFields');f.style.gridTemplateColumns='';$('#dialog').style.visibility='';f.innerHTML=fields.map(x=>'<label class="field '+(x.type==='textarea'?'wide':'')+'"><span>'+esc(x.label)+'</span>'+(x.type==='textarea'?'<textarea name="'+x.name+'" rows="7">'+esc(x.value)+'</textarea>':x.type==='select'?'<select name="'+x.name+'">'+x.opts.map(([k,v])=>'<option value="'+esc(k)+'" '+(String(x.value)===String(k)?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>':x.type==='checkbox'?'<input type="checkbox" name="'+x.name+'" '+(x.value?'checked':'')+'>':'<input type="'+x.type+'" name="'+x.name+'" value="'+esc(x.value)+'">')+'</label>').join('');f.querySelectorAll('textarea').forEach(addEditor);
+ function form(title,fields,onSave){$('#profileActions').hidden=title!=='Настройки';$('#modalTitle').textContent=title==='Настройки'?title+(me.owner?' · Владелец':me.admin?' · Администратор':''):title;let f=$('#formFields');f.style.gridTemplateColumns='';$('#dialog').style.visibility='';f.innerHTML=fields.map(x=>'<label class="field '+(x.type==='textarea'?'wide':'')+'"><span>'+esc(x.label)+'</span>'+(x.type==='textarea'?'<textarea name="'+x.name+'" rows="7">'+esc(x.value)+'</textarea>':x.type==='select'?'<select name="'+x.name+'">'+x.opts.map(([k,v])=>'<option value="'+esc(k)+'" '+(String(x.value)===String(k)?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>':x.type==='checkbox'?'<input type="checkbox" name="'+x.name+'" '+(x.value?'checked':'')+'>':'<input type="'+x.type+'" name="'+x.name+'" value="'+esc(x.value)+'">')+'</label>').join('');f.querySelectorAll('textarea').forEach(addEditor);
  const dc=f.querySelector('input[name="discord"]');
  if(dc){dc.placeholder='@sever.01';dc.autocapitalize='none';dc.autocomplete='off';dc.spellcheck=false;dc.insertAdjacentHTML('afterend','<small class="discordHint">Например, @sever.01. Видно вам, владельцу и администраторам. Контакт не проверен.</small>')}
  f.querySelectorAll('select[name="clearance"],select[name="displayLevel"]').forEach(select=>{
  const indicator=document.createElement('span');select.previousElementSibling.append(indicator);
  function mark(){indicator.innerHTML=Number(select.value)?' '+badge(Number(select.value)):''}
  mark();select.addEventListener('change',mark)
- });if(fields.some(x=>x.name==='displayLevel')){let tip=document.createElement('p');tip.className='wide';tip.style.gridColumn='1 / -1';tip.textContent='Уровень виден в профиле и списке персонала. При любом допуске вам доступны весь общий архив и управление. Вы можете управлять публикациями во всех отделах.';f.append(tip)}$('#dialog').showModal();$('#editor').onsubmit=async e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));for(let x of fields)if(x.type==='checkbox')data[x.name]=!!data[x.name];let save=$('#save');save.disabled=true;try{await onSave(data);$('#dialog').close();notice('Сохранено');}catch(e){if(e.message.includes('Позывной')&&title!=='Мой профиль')alert(e.message);notice(e.message)}finally{save.disabled=false}}}
+ });if(fields.some(x=>x.name==='displayLevel')){let tip=document.createElement('p');tip.className='wide';tip.style.gridColumn='1 / -1';tip.textContent='Уровень виден в профиле и списке персонала. При любом допуске вам доступны весь общий архив и управление. Вы можете управлять публикациями во всех отделах.';f.append(tip)}$('#dialog').showModal();$('#editor').onsubmit=async e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));for(let x of fields)if(x.type==='checkbox')data[x.name]=!!data[x.name];let save=$('#save');save.disabled=true;try{await onSave(data);$('#dialog').close();notice('Сохранено');}catch(e){if(e.message.includes('Позывной')&&title!=='Настройки')alert(e.message);notice(e.message)}finally{save.disabled=false}}}
  let tagCatalog=[];
 function tagIds(raw){return Array.isArray(raw)?raw:JSON.parse(raw||'[]')}
 function tagChip(t,button=false,on=false){
@@ -1211,7 +1369,7 @@ function staffFields(d){
 }
 
 function card(d){return '<button class="record" data-act="open" data-id="'+esc(d.id)+'"><div class="record-top"><span class="mono">'+(d.kind==='staff'?'PERSONNEL':'SUBJECT')+' / '+esc(d.id.slice(0,8).toUpperCase())+'</span>'+badge(d.clearance)+'</div><div class="caseName">'+avatarTile(d)+'<h3>'+esc(d.name)+'</h3></div>'+badges(d.tagIds)+(d.kind==='subject'?'<div class="taxonomy"><span>'+esc(d.groupName||'Без группы')+'</span><span>'+esc(d.creature||'Тип не указан')+'</span></div>':staffCard(d))+(d.kind==='subject'?(d.callsign?'<p>'+esc(d.callsign)+'</p>':''):'<p>'+esc(d.category||'Без категории')+(d.callsign?' · '+esc(d.callsign):'')+'</p>')+'<div class="record-bottom"><span>'+esc(d.status||'Статус не указан')+'</span><span>'+esc(d.kind==='staff'?'':d.last_caught||'')+'</span></div></button>'}
- async function render(t){closeGallery();if(tab==='channels')wipeChannel();tab=t;detail=null;nav();const w=$('#main');w.innerHTML=head(labels[t], 'Загрузка…');try{
+ async function render(t){closeGallery();if(tab==='channels'){if(aboutDraft&&!confirm('Выйти без сохранения описания?'))return;wipeChannel()}tab=t;detail=null;nav();const w=$('#main');w.innerHTML=head(labels[t], 'Загрузка…');try{
  if(t==='channels')return showChannel(visibleUnits()[0]);
  if(t==='home'){w.innerHTML=head('Оперативный терминал','','','First Light')+'<section class="hero"><div class="heroMark" aria-hidden="true"></div><div><div class="eyebrow">SECURE CONNECTION / First Light</div><h2>Добро пожаловать, '+esc(me.alias)+'</h2><p><strong>Первый Свет (FIRSTLIGHT)</strong> — секретная правительственная программа США, занимающаяся выявлением, расследованием и устранением сверхъестественной угрозы, скрывая её существование от широкой общественности.</p></div></section>'+accountButtons()+(visibleUnits().length?'<section class="panel unitTabs"><h2>Каналы отделов</h2><div class="actions">'+visibleUnits().map(k=>btn(unitName(k),'switchUnit',k)).join('')+'</div></section>':'')+(!me.id?'':me.clearance===0&&!permission.canManage&&!visibleUnits().length?empty('Доступ ожидает подтверждения','Владелец или администратор назначит вам допуск.'):'<div class="cards">'+['staff','subject','lessons','logs','members'].filter(k=>k==='logs'?permission.canLogs:k==='members'?permission.canManage:k==='lessons'?archiveLevel()>=1:archiveLevel()>=2).map(k=>'<button class="module" data-nav="'+k+'"><span class="moduleIcon">'+({staff:'☷',subject:'◈',lessons:'▤',logs:'≡',members:'⚙'}[k])+'</span><h3>'+labels[k]+'</h3><p>'+({staff:'Личные дела и сведения об оперативниках',subject:'Аномальные существа и лица интереса',lessons:'Лекции, регламенты и инструкции',logs:'История архива',members:'Назначение допусков и администраторов'}[k])+'</p><small>ОТКРЫТЬ РАЗДЕЛ</small></button>').join('')+'</div>');return;}
  if(t==='staff'||t==='subject'){[rows,tagCatalog,savedOptions]=await Promise.all([api('dossiers?kind='+t),api('tags'),t==='subject'&&archiveLevel()>=3?api('options'):[]]);w.innerHTML=head(labels[t],t==='staff'?'Реестр сотрудников и оперативников':'Досье на аномальные существа и лица интереса',(canCreateTag()?btn('Теги','tagManager'):'')+(archiveLevel()>=3?btn('+ Новое дело','new','','primary'):''))+'<div class="search"><input id="filter" placeholder="'+(t==='subject'?'Поиск по имени или позывному…':'Поиск по имени, позывному, категории…')+'">'+(t==='subject'?filters():'')+'<span id="count"></span></div><div class="records" id="list" tabindex="0" role="region" aria-label="Карточки реестра"></div>';showRegistry(t);return;}
@@ -1303,7 +1461,21 @@ async function dossierForm(d={kind:tab,clearance:2}){const editor=archiveEditor.
  async function openL(id){let l=await api('lessons/'+id);detail=l;$('#main').innerHTML=head(esc(l.title),esc(l.category),btn('Назад','back')+(archiveLevel()>=4?btn('Редактировать','lessonEdit',id,'primary')+btn('Удалить','lessonDelete',id,'danger'):''))+'<div class="panel lesson">'+badge(l.clearance)+'<div class="plain">'+formatted(l.body)+'</div></div>'}
  document.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b)return;let a=b.dataset.act,id=b.dataset.id;if(b.dataset.nav){await render(b.dataset.nav);return;}try{switch(a){
  case 'tagManager':await tagManager();break;case 'groupTags':await assignGroup(id);break;case 'units':assignUnits(rows.find(r=>r.id===id));break;
- case 'postEdit':await changeChannelItem(id,false);break;case 'channelDelete':await changeChannelItem(id,true);break;case 'videos':watchClips(id);break;case 'pinItem':await togglePin(id);break;case 'casePhoto':await viewPhotos(id,detail.dossier);break;case 'photos':await viewPhotos(id);break;case 'guide':await showChannel(board,'guide:'+id);break; case 'guideNew':await guideEditor();break;case 'guideEdit':await guideEditor(id);break;case 'switchUnit':detail=null;rows=[];await showChannel(id);break;
+ case 'postEdit':await changeChannelItem(id,false);break;case 'channelDelete':await changeChannelItem(id,true);break;case 'videos':watchClips(id);break;case 'pinItem':await togglePin(id);break;case 'casePhoto':await viewPhotos(id,detail.dossier);break;case 'photos':await viewPhotos(id);break;case 'unitDescribe':await editDescription(id);break;
+ case 'unitZoom':{const x=guideItems.find(v=>v.id===id),n=epoch,slot=Number(e.target.closest('[data-slot]').dataset.slot),pics=await fetchPhotos(x);if(n===epoch&&pics.length)openImages(pics,slot,id,x.revision);break}
+ case 'spaceRemove':{
+ const unit=board,s=space,f=s?.current;
+ if(moderate()&&f?.id===id&&confirm('Удалить пустую вкладку «'+f.label+'»? Личное дело останется в архиве.')){
+ await api(spaceUrl(unit,s.kind),'POST',{action:'remove',id,revision:f.revision,confirm:id});
+ if(unit===board)await showChannel(unit,'guide:'+s.kind)
+ }
+ break}
+ case 'spaceCreate':await spaceEdit();break;
+ case 'spaceEdit':await spaceEdit(id);break;
+ case 'spaceTags':spaceLabels();break;
+ case 'spaceOpen':await showChannel(board,'guide:tab-'+id);break;
+ case 'spaceStaff':if(space?.current?.staffId===id){wipeChannel();tab='staff';nav();await openD(id)}break;
+ case 'guide':await showChannel(board,'guide:'+id);break; case 'guideNew':await guideEditor();break;case 'guideEdit':await guideEditor(id);break;case 'switchUnit':detail=null;rows=[];await showChannel(id);break;
  case 'topic':await showChannel(board,id);break;
  case 'channelPage':await showChannel(board,thread,Number(id));break;
  case 'newTopic':await compose(null);break;
@@ -1317,7 +1489,7 @@ case 'block':case 'memberDelete':{const r=rows.find(x=>x.id===id);if(!r||r.owner
  if(v.network&&!confirm('Запретить вход и регистрацию для всего IP, включая других пользователей сети?'))throw Error('Отменено');
  await api('members/'+id,del?'DELETE':'POST',{...v,action:'block'});await render('members')});
  if(me.owner&&!r.canNetwork)$('#formFields').insertAdjacentHTML('beforeend','<p class="field wide">Запрет IP недоступен. Нет свежего подтверждённого адреса, адрес общий или уже запрещён.</p>');break}
-case 'reissue':{const r=rows.find(x=>x.id===id);if(confirm('Заменить приглашение для '+r.alias+'? Старая ссылка перестанет действовать.')){const z=await api('members/'+id,'POST',{action:'reissue',confirm:r.alias});prompt('Передайте личную ссылку только участнику','https://firstlight-rogue.github.io/#join='+z.key)}break}case 'memberEdit':{let r=rows.find(x=>x.id===id);form('Участник · '+r.alias,[field('Позывной для входа','alias',r.alias),field('Уровень допуска','clearance',r.clearance,'select',[['0','Ожидает допуска'],...Array.from({length:5},(_,i)=>[String(i+1),'О'+(i+1)])]),...(me.owner?[field('Администратор','admin',r.admin,'checkbox')]:[])],async v=>{await api('members/'+id,'PATCH',v);await render('members')});break;}case 'profile':form('Мой профиль',[field(me.owner?'Позывной':'Позывной для входа','alias',me.alias),field('Имя пользователя Discord','discord',me.discord||''),...(me.owner?[field('Отображаемый допуск','displayLevel',String(me.clearance),'select',optionLevels())]:[])],async v=>{try{if(v.discord||me.discord){v.discord=discordName(v.discord);if(!v.discord)throw Error(discordError)}await api('me','PATCH',v);await init()}catch(err){if(!/изменились|конфликт/i.test(err.message))alert(err.message);throw err}});break;case 'refresh':location.reload();break;case 'cancel':$('#dialog').close();break;}}catch(e){notice(e.message)}});
+case 'reissue':{const r=rows.find(x=>x.id===id);if(confirm('Заменить приглашение для '+r.alias+'? Старая ссылка перестанет действовать.')){const z=await api('members/'+id,'POST',{action:'reissue',confirm:r.alias});prompt('Передайте личную ссылку только участнику','https://firstlight-rogue.github.io/#join='+z.key)}break}case 'memberEdit':{let r=rows.find(x=>x.id===id);form('Участник · '+r.alias,[field('Позывной для входа','alias',r.alias),field('Уровень допуска','clearance',r.clearance,'select',[['0','Ожидает допуска'],...Array.from({length:5},(_,i)=>[String(i+1),'О'+(i+1)])]),...(me.owner?[field('Администратор','admin',r.admin,'checkbox')]:[])],async v=>{await api('members/'+id,'PATCH',v);await render('members')});break;}case 'profile':form('Настройки',[field('Позывной для входа','alias',me.alias),field('Имя пользователя Discord','discord',me.discord||''),...(me.owner?[field('Отображаемый допуск','displayLevel',String(me.clearance),'select',optionLevels())]:[])],async v=>{try{if(v.discord||me.discord){v.discord=discordName(v.discord);if(!v.discord)throw Error(discordError)}await api('me','PATCH',v);await init()}catch(err){if(!/изменились|конфликт/i.test(err.message))alert(err.message);throw err}});break;case 'refresh':location.reload();break;case 'cancel':$('#dialog').close();break;}}catch(e){notice(e.message)}});
  
 function accountButtons(){
  if(permission.invited)return '<div class="panel" style="margin-bottom:20px"><h3>Закрепите позывной</h3><p>Установите пароль для входа с других устройств. Ссылка приглашения перестанет действовать.</p><button class="primary" data-account="bind">Установить пароль</button></div>';
@@ -1379,7 +1551,7 @@ async function init(){try{
  if(!e.network)throw e;
  await new Promise(resolve=>setTimeout(resolve,700));result=await api('me')}
  if(original!==access)return;
- permission=result;$('#diagnosis').hidden=true;$('#entryOwner').hidden=!result.canActivate;if(access&&permission.guest){storeKey('');access=''}me=permission.me;
+ permission=result;version=result.version;$('#diagnosis').hidden=true;$('#entryOwner').hidden=!result.canActivate;if(access&&permission.guest){storeKey('');access=''}me=permission.me;
  if(permission.guest||!me?.id){$('#shell').hidden=true;$('#gate').hidden=false;if(formAuth.parentNode!==$('#entryBody'))$('#entryTabs button').click();return}
  $('#leave').hidden=!access;$('#leave').onclick=async()=>{try{await api('auth/logout','POST',{})}catch{alert('Сервер не подтвердил выход. Повторите попытку.');return}storeKey('');location.reload()};$('#ownerLogin').hidden=!permission.canActivate;document.querySelector('[data-act="profile"]').hidden=!me.id;$('#shell').hidden=false;$('#gate').hidden=true;formAuth.reset();await render('home')}catch(e){gateError(e.network||e.known||e.status?e.message:'Ошибка запуска интерфейса. Обновите страницу и повторите попытку.')}}
 
