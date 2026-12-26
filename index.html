@@ -163,6 +163,41 @@ button.danger:hover{color:#ffd7de;border-color:#ff849e}
 .staffUnits label{display:flex;align-items:center;gap:8px;border:1px solid #405776;background:#12243f;min-height:42px;padding:8px 13px;border-radius:8px;cursor:pointer}
 .staffUnits label:has(:checked){background:#2c4362;border-color:#cddced}.staffUnits input{width:18px;height:18px;margin:0}
 .staffUnits small{display:block;color:#b8c8dd;line-height:1.45}
+
+.detail{align-items:start;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr)}
+.panel.dossier{padding:0;container-type:inline-size;overflow:hidden;border-radius:12px;border-color:#405776}
+.fileHero{display:grid;grid-template-columns:clamp(128px,36cqw,208px) minmax(0,1fr);align-items:center;gap:clamp(14px,4cqw,24px);padding:clamp(16px,4.6cqw,26px);background:linear-gradient(112deg,#253b5b,#192c49 55%,#142540);border-bottom:1px solid #415679}
+.fileHero .portrait.big{width:100%;height:auto;aspect-ratio:1;margin:0;border:1px solid #8da6c1;box-shadow:0 0 0 3px #0e1c32,0 6px 16px #040d1d59;overflow:hidden;position:relative}
+.fileHero .portrait.big img{position:absolute;inset:0;object-fit:contain;background:#071020}
+.fileBio{min-width:0;overflow-wrap:anywhere}
+.fileState{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;font-weight:600;color:#d0def0}
+.fileBio h2{margin:11px 0 5px;font-size:clamp(21px,5.3cqw,31px);letter-spacing:-.03em;line-height:1.13}
+.fileAlias{font-size:14px;color:#bfcee2;overflow-wrap:anywhere}
+.fileBio .chips{margin:12px 0 0}.fileBio .groupMarks{margin-top:10px}
+.fileBody{padding:0 clamp(16px,4.6cqw,26px) 16px}
+.fileBody dl{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 21px;margin:20px 0 14px}
+.fileBody dd{margin-top:3px;font-size:15px;line-height:1.35}
+.fileBody dt{color:#a6bad6;font-size:13px}
+.fileMissing{color:#a5b8d2;font-size:13px;margin:14px 0;overflow-wrap:anywhere}
+.fileMissing summary{cursor:pointer;min-height:26px;line-height:26px}
+.fileMissing summary:hover{color:white}
+.fileSection{padding:16px 0;border-top:1px solid #2a4262}
+.fileSection h3{margin:0 0 9px;font-size:16px;line-height:1.3}
+.fileSection .plain{font-size:15px;line-height:1.55}
+.fileBody footer{padding-top:12px;border-top:1px solid #2a4262;font-size:12px;color:#a6bad6}
+.fileImages h3{display:flex;align-items:center;gap:9px;margin-bottom:12px}
+.fileImages h3 span{font:12px monospace;padding:2px 7px;background:#233955;border-radius:5px;color:#cedff6}
+.dossier .fileImages .caseStrip{display:block;color:#a6bad6;font-size:13px}.dossier .fileImages .caseStrip:has(button){display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;max-height:min(480px,59vh);padding:2px;margin:0;overflow-y:auto;overflow-x:hidden}
+.fileImages .caseStrip button{grid-column:span 3;max-width:none;display:grid;place-items:center;background:radial-gradient(ellipse at center,#1d304b,#081326);border:1px solid #486180;border-radius:8px;aspect-ratio:4/3;min-height:0;position:relative}
+.fileImages .caseStrip button img{position:absolute;inset:0;object-fit:contain}
+.fileImages .caseStrip button:only-child{grid-column:1/-1;aspect-ratio:auto}
+.fileImages .caseStrip button:only-child img{position:static;height:auto;max-height:min(410px,54vh)}
+.fileImages .caseStrip button:first-child:nth-last-child(3){grid-column:1/-1;aspect-ratio:2/1}
+.fileImages .caseStrip button:first-child:nth-last-child(5)~button:nth-child(n+3){grid-column:span 2;aspect-ratio:1}
+.fileImages .caseStrip button:hover,.fileImages .caseStrip button:focus-visible{border-color:#e4eeff;box-shadow:0 0 0 1px #b1c8df}
+@container(max-width:360px){.fileHero{grid-template-columns:clamp(92px,33cqw,118px) minmax(0,1fr);gap:13px;padding:15px}.fileBio h2{font-size:20px}.fileBody dl{gap:12px}.fileBody dd{font-size:14px}.fileAlias{font-size:13px}.fileBio .chips{margin-top:7px}}
+@media(max-width:1000px){.detail{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.detail>.panel:not(.dossier){padding:16px}.fileImages .caseStrip button:first-child:nth-last-child(3){aspect-ratio:1.7}}
 </style></head><body><div class="gate panel" id="gate"><span class="heroMark" aria-hidden="true"></span><div class="eyebrow">First Light</div><h1>Защищённый терминал</h1><p id="gateMessage">Проверяем связь с архивом…</p><div class="actions"><button type="button" class="primary" data-account="login">Войти</button><button type="button" data-account="register">Регистрация</button><button id="recheck">Повторить подключение</button><button id="clearSession" hidden>Забыть сеанс в этой вкладке</button></div><p><a id="probe" target="_blank" rel="noopener noreferrer">Проверить сервер ↗</a></p><p>Если проверка не открывается, попробуйте другую сеть. Если видите «Сервер доступен», вернитесь сюда и повторите подключение.</p><p>Сведения доступны исключительно утверждённым участникам вымышленной RP-фракции.</p></div><div id="shell" class="shell" hidden><aside><div class="brand"><div class="mark" aria-hidden="true"></div><div><strong>First Light</strong><small>База данных</small></div></div><nav id="nav"></nav><div class="identity"><div id="identity"></div><button data-act="profile">Мой профиль</button><button data-act="refresh">Обновить</button><button id="leave">Выйти</button><button id="ownerLogin" data-account="activate" hidden>Привязать владельца</button></div></aside><main class="main" id="main"></main></div><dialog id="dialog"><div class="sectionhead"><h2 id="modalTitle"></h2><button data-act="cancel">×</button></div><form id="editor"><div class="formfields" id="formFields"></div><div class="actions"><button class="primary" id="save" type="submit">Сохранить</button></div></form></dialog><div id="notice" role="status" hidden></div><dialog id="accountBox" style="max-width:460px"><form id="accountForm"><div class="eyebrow">First Light</div><h2 id="accountTitle"></h2><p id="accountHint"></p>
 <label class="field" id="codeField" hidden>Одноразовый код<input id="ownerCode" type="password" maxlength="64" autocomplete="off" spellcheck="false"></label><label class="field" id="aliasField">Позывной<input id="accountAlias" autocomplete="username" required maxlength="60"></label>
 <label class="field" style="margin-top:14px">Пароль<input id="accountPass" type="password" autocomplete="current-password" maxlength="256" required></label>
@@ -983,7 +1018,32 @@ function openReport(id){
  document.body.append(dialog);dialog.showModal();observeImages(dialog)
 }
 
-async function openD(id){closeGallery();$('#reportView')?.close();const z=await api('dossiers/'+id);tagCatalog=await api('tags');detail=z;const d=z.dossier;$('#main').innerHTML=head(esc(d.name),esc(d.kind==='subject'?'Личное дело':d.category||'Личное дело')+' / '+esc(d.id.slice(0,8).toUpperCase()),btn('Назад','back')+(archiveLevel()>=3?btn('Редактировать','edit',id,'primary'):'')+(archiveLevel()>=4?btn('Удалить','delete',id,'danger'):''))+'<div class="detail"><section class="panel dossier"><div class="record-top"><span class="mono">ДОСЬЕ / '+esc(d.id.slice(0,8))+'</span>'+badge(d.clearance)+'</div>'+avatarTile(d,true)+badges(d.tagIds)+(d.groupTags&&tagIds(d.groupTags).length?'<div class="groupMarks">Теги группы'+badges(d.groupTags)+'</div>':'')+'<h2>Основная информация</h2><dl>'+[ ...(d.kind==='subject'?[['Группа',d.groupName||'Без группы'],['Тип существа',d.creature||'Не указан']]:[]),...subjectFacts(d),...(d.kind==='subject'?[]:[['Тип сотрудника',d.staffType||'Не указан'],['Отделы',staffNames(d).join(' · ')||'Не назначены'],['Категория',d.category]]),[d.kind==='subject'?'Позывной / второе имя':'Позывной',d.callsign],[d.kind==='subject'?'Статус внутри секты/племени':'Звание / должность',d.rank],['Статус',d.status],...(d.kind==='staff'?[]:[['Последнее задержание / встреча',d.last_caught]]),['Обновлено',fmt(d.updated_at)]].map(([k,v])=>'<div><dt>'+esc(k)+'</dt><dd>'+esc(v||'—')+'</dd></div>').join('')+'</dl><h3>'+(d.kind==='subject'?'Приметы, отличительные черты':'Особые приметы')+'</h3><div class="plain">'+formatted(d.signs||'Не указаны.')+'</div><h3>Описание и заметки</h3><div class="plain">'+formatted(d.description||'Нет данных.')+'</div>'+(d.photoCount?'<h3>Фотографии</h3>'+strip(d):'')+'</section><section class="panel"><div class="sectionhead"><h2>Материалы дела</h2>'+(archiveLevel()>=3?btn('+ Добавить','reportNew',id,'primary'):'')+'</div>'+(!z.reports.length?empty('Материалов нет','Добавьте протокол допроса, рапорт, улику или заметку.'):reportCards(z.reports))+'</section></div>';observeImages($('#main'));}
+function dossierPanel(d){
+ const subject=d.kind==='subject',photos=Number(d.photoCount)||0;
+ const fields=[
+ ...(subject?[['Группа',d.groupName],['Тип существа',d.creature],...subjectFacts(d)]:[['Тип сотрудника',d.staffType],['Отделы',staffNames(d).join(' · ')],['Категория',d.category]]),
+ [subject?'Статус внутри секты/племени':'Звание / должность',d.rank],
+ ...(subject?[['Последнее задержание / встреча',d.last_caught]]:[])
+ ];
+ const has=pair=>String(pair[1]??'').trim()!=='';
+ const known=fields.filter(has),missing=fields.filter(x=>!has(x));
+ const facts=known.map(([label,value])=>'<div><dt>'+esc(label)+'</dt><dd>'+esc(value)+'</dd></div>').join('');
+ const textBlock=(title,value)=>String(value??'').trim()?'<section class="fileSection"><h3>'+title+'</h3><div class="plain">'+formatted(value)+'</div></section>':'';
+ return '<section class="panel dossier">'+
+ '<header class="fileHero">'+avatarTile(d,true)+'<div class="fileBio">'+
+ '<div class="fileState">'+badge(d.clearance)+'<span>'+esc(d.status||'Статус не указан')+'</span></div>'+
+ '<h2>'+esc(d.name)+'</h2>'+
+ (d.callsign&&d.callsign!==d.name?'<div class="fileAlias">Позывной · '+esc(d.callsign)+'</div>':'')+badges(d.tagIds)+
+ (d.groupTags&&tagIds(d.groupTags).length?'<div class="groupMarks">Теги группы'+badges(d.groupTags)+'</div>':'')+'</div></header>'+
+ '<div class="fileBody">'+
+ (facts?'<dl>'+facts+'</dl>':'')+
+ (missing.length?'<details class="fileMissing"><summary>Не заполнено · '+missing.length+'</summary><div>'+missing.map(x=>esc(x[0])).join(' · ')+'</div></details>':'')+
+ textBlock(subject?'Приметы, отличительные черты':'Особые приметы',d.signs)+textBlock('Описание и заметки',d.description)+
+ (photos?'<section class="fileSection fileImages"><h3>Фотографии <span>'+photos+'</span></h3>'+strip(d)+'</section>':'')+
+ '<footer>Обновлено · '+esc(fmt(d.updated_at))+'</footer></div></section>'
+}
+
+async function openD(id){closeGallery();$('#reportView')?.close();const z=await api('dossiers/'+id);tagCatalog=await api('tags');detail=z;const d=z.dossier;$('#main').innerHTML=head(d.kind==='subject'?'Досье объекта':'Личное дело','№ '+esc(d.id.slice(0,8).toUpperCase()),btn('Назад','back')+(archiveLevel()>=3?btn('Редактировать','edit',id,'primary'):'')+(archiveLevel()>=4?btn('Удалить','delete',id,'danger'):''))+'<div class="detail">'+dossierPanel(d)+'<section class="panel"><div class="sectionhead"><h2>Материалы дела</h2>'+(archiveLevel()>=3?btn('+ Добавить','reportNew',id,'primary'):'')+'</div>'+(!z.reports.length?empty('Материалов нет','Добавьте протокол допроса, рапорт, улику или заметку.'):reportCards(z.reports))+'</section></div>';observeImages($('#main'));}
  const profileInfo=[['birthDate','Дата рождения','date'],['age','Возраст','number'],['rpId','ID'],['birthPlace','Место рождения'],['residence','Место проживания'],['phone','Номер телефона','tel'],['occupation','Профессия']];
 const archiveToday=()=>new Date().toISOString().slice(0,10);
 function yearsAt(birth,today=archiveToday()){
