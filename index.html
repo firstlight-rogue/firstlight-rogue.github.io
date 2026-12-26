@@ -12,7 +12,7 @@ aside{overflow-y:auto}.unitTabs{margin-bottom:20px}.stream{display:grid;gap:14px
 .photoPicker>small{display:block;line-height:1.55}.photoPicker input[hidden]{display:none!important}
 .photoPicker .thumbs button{min-height:40px;width:100%;margin-top:3px}
 @media(max-width:520px){.photoBar .addPhoto{flex:1;padding:10px}.photoBar{gap:8px}.thumbs>div{max-width:calc((100% - 16px)/3)}.thumbs img{max-width:100%}.thumbs button{padding:6px;font-size:12px}}
-</style></head><body><div class="gate panel" id="gate" hidden><span class="heroMark" aria-hidden="true"></span><div class="eyebrow">First Light</div><h1>Защищённый терминал</h1><p id="gateMessage">Войдите для получения допуска.</p><a href="./">Вернуться ко входу</a><p>Сведения доступны исключительно утверждённым участникам вымышленной RP-фракции.</p></div><div id="shell" class="shell" hidden><aside><div class="brand"><div class="mark" aria-hidden="true"></div><div><strong>First Light</strong><small>База данных</small></div></div><nav id="nav"></nav><div class="identity"><div id="identity"></div><button data-act="profile">Мой профиль</button><button data-act="refresh">Обновить</button><button id="leave">Выйти</button><button id="ownerLogin" data-account="activate" hidden>Привязать владельца</button></div></aside><main class="main" id="main"></main></div><dialog id="dialog"><div class="sectionhead"><h2 id="modalTitle"></h2><button data-act="cancel">×</button></div><form id="editor"><div class="formfields" id="formFields"></div><div class="actions"><button class="primary" id="save" type="submit">Сохранить</button></div></form></dialog><div id="notice" role="status" hidden></div><dialog id="accountBox" style="max-width:460px"><form id="accountForm"><div class="eyebrow">First Light</div><h2 id="accountTitle"></h2><p id="accountHint"></p>
+</style></head><body><div class="gate panel" id="gate"><span class="heroMark" aria-hidden="true"></span><div class="eyebrow">First Light</div><h1>Защищённый терминал</h1><p id="gateMessage">Проверяем связь с архивом…</p><div class="actions"><button type="button" class="primary" data-account="login">Войти</button><button type="button" data-account="register">Регистрация</button><button id="recheck">Повторить подключение</button><button id="clearSession" hidden>Забыть сеанс в этой вкладке</button></div><p><a id="probe" target="_blank" rel="noopener noreferrer">Проверить сервер ↗</a></p><p>Если проверка не открывается, попробуйте другую сеть. Если видите «Сервер доступен», вернитесь сюда и повторите подключение.</p><p>Сведения доступны исключительно утверждённым участникам вымышленной RP-фракции.</p></div><div id="shell" class="shell" hidden><aside><div class="brand"><div class="mark" aria-hidden="true"></div><div><strong>First Light</strong><small>База данных</small></div></div><nav id="nav"></nav><div class="identity"><div id="identity"></div><button data-act="profile">Мой профиль</button><button data-act="refresh">Обновить</button><button id="leave">Выйти</button><button id="ownerLogin" data-account="activate" hidden>Привязать владельца</button></div></aside><main class="main" id="main"></main></div><dialog id="dialog"><div class="sectionhead"><h2 id="modalTitle"></h2><button data-act="cancel">×</button></div><form id="editor"><div class="formfields" id="formFields"></div><div class="actions"><button class="primary" id="save" type="submit">Сохранить</button></div></form></dialog><div id="notice" role="status" hidden></div><dialog id="accountBox" style="max-width:460px"><form id="accountForm"><div class="eyebrow">First Light</div><h2 id="accountTitle"></h2><p id="accountHint"></p>
 <label class="field" id="codeField" hidden>Одноразовый код<input id="ownerCode" type="password" maxlength="64" autocomplete="off" spellcheck="false"></label><label class="field" id="aliasField">Позывной<input id="accountAlias" autocomplete="username" required maxlength="60"></label>
 <label class="field" style="margin-top:14px">Пароль<input id="accountPass" type="password" autocomplete="current-password" maxlength="256" required></label>
 <label class="field" style="margin-top:14px" id="repeatLabel">Повторите пароль<input id="accountRepeat" type="password" autocomplete="new-password" maxlength="256"></label>
@@ -241,14 +241,40 @@ let me,permission,tab='home',rows=[],detail=null;const labels={channels:'Кан�
  
 
 const service='https://firstlight-rp-test.densesouffle128.chatgpt.site';const keyName='flr.team.v1';
-if(location.hash.startsWith('#join=')){sessionStorage.setItem(keyName,location.hash.slice(6));history.replaceState(null,'',location.pathname)}
-const access=sessionStorage.getItem(keyName)||'';
+let memoryKey='',temporary=false;
+function readKey(){try{return sessionStorage.getItem(keyName)||''}catch{temporary=true;return memoryKey}}
+function storeKey(value){
+ memoryKey=value;
+ try{if(value)sessionStorage.setItem(keyName,value);else sessionStorage.removeItem(keyName);temporary=false}
+ catch{temporary=true}
+}
+if(location.hash.startsWith('#join=')){storeKey(location.hash.slice(6));history.replaceState(null,'',location.pathname)}
+let access=(memoryKey||readKey());if(access&&!/^[a-f0-9-]{72}$/i.test(access)){storeKey('');access=''}
 let version=-1,busy=0;
+async function exchange(path,method,data){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),method==='GET'?10000:45000);
+ try{
+ const headers={};
+ if(access&&!['auth/login','auth/register'].includes(path))headers['X-Team-Key']=access;
+ if(method!=='GET'){headers['Content-Type']='application/json';headers['X-Version']=String(version)}
+ const r=await fetch(service+'/api/'+path,{credentials:'omit',redirect:'error',method,headers,cache:'no-store',signal:controller.signal,body:JSON.stringify(data)});
+ const raw=await r.text();
+ let j;try{j=JSON.parse(raw)}catch{throw Object.assign(Error('Сервер вернул неожиданный ответ (HTTP '+r.status+'). Проверьте доступ к серверу.'),{known:true})}
+ if(!j||typeof j!=='object'||(r.ok&&path==='me'&&!j.me))throw Object.assign(Error('Неполный ответ сервера. Повторите попытку.'),{known:true});
+ return {r,j}
+ }catch(e){
+ if(e.known)throw e;
+ throw Object.assign(Error((controller.signal.aborted?'Сервер не ответил вовремя.':'Не удалось подключиться к серверу архива.')+(method==='GET'?' Проверьте соединение и доступ к серверу.':path==='auth/register'?' Регистрация не подтверждена. Перед повтором попробуйте войти.':' Повторите попытку после проверки связи.')),{network:true})
+ }finally{clearTimeout(timer)}
+}
+function gateError(message){
+ $('#shell').hidden=true;$('#gate').hidden=false;$('#gateMessage').textContent=message;
+ $('#clearSession').hidden=!access
+}
 const api=async(path,method='GET',data)=>{
 busy++;
 try{
-const r=await fetch(service+'/api/'+path,{credentials:'omit',redirect:'error',method,headers:{'X-Team-Key':access,'X-Version':String(version),'Content-Type':'application/json'},body:JSON.stringify(data)});
-const j=await r.json();if(!r.ok){if(r.status===423&&path!=='auth/login'){sessionStorage.removeItem(keyName);document.querySelectorAll('dialog[open]').forEach(x=>x.close());$('#shell').hidden=true;$('#gate').hidden=false;$('#gateMessage').textContent=j.error;throw Error(j.error)}if(r.status===409&&!path.startsWith('auth/')&&!j.error?.includes('Позывной'))alert(j.error);throw Object.assign(Error(j.error||'Ошибка сервера'),{status:r.status})}
+const {r,j}=await exchange(path,method,data);if(!r.ok){if(r.status===423&&!path.startsWith('auth/')){storeKey('');document.querySelectorAll('dialog[open]').forEach(x=>x.close());$('#shell').hidden=true;$('#gate').hidden=false;access='';gateError(j.error);throw Error(j.error)}if(r.status===409&&!path.startsWith('auth/')&&!j.error?.includes('Позывной'))alert(j.error);throw Object.assign(Error(j.error||'Ошибка сервера'),{status:r.status})}
 if(method!=='GET'&&!path.startsWith('channels/'))version++;
 if(path==='me'&&version===-1)version=j.version;
 return j
@@ -319,12 +345,26 @@ formAuth.onsubmit=async e=>{
  if(mode!=='login'&&[...password].length<5){err.textContent='Пароль должен содержать минимум 5 символов';return}
  if(mode!=='login'&&password!==$('#accountRepeat').value){err.textContent='Пароли не совпадают';return}
  $('#accountSubmit').disabled=true;err.textContent='Подождите…';
- try{const result=await api('auth/'+mode,'POST',mode==='activate'?{code:$('#ownerCode').value.trim(),password}:{alias,password});sessionStorage.setItem(keyName,result.key);formAuth.reset();if(mode==='activate')alert('Вход владельца подключён. Ваш позывной для входа — '+result.alias+'. В дальнейшем нажимайте «Войти».');location.reload()}
+ try{const result=await api('auth/'+mode,'POST',mode==='activate'?{code:$('#ownerCode').value.trim(),password}:{alias,password});if(!result.key)throw Error('Сервер не подтвердил вход.');storeKey(result.key);formAuth.reset();if(mode==='activate')alert('Вход владельца подключён. Ваш позывной для входа — '+result.alias+'. В дальнейшем нажимайте «Войти».');if(temporary){boxAuth.close();access=memoryKey;version=-1;await start();notice('Хранилище браузера отключено. После перезагрузки войдите заново.')}else location.reload()}
  catch(error){err.textContent=error.message}finally{$('#accountSubmit').disabled=false}
 };
-async function init(){try{permission=await api('me');if(access&&permission.guest){sessionStorage.removeItem(keyName);location.reload();return}me=permission.me;$('#leave').hidden=!access;$('#leave').onclick=async()=>{try{await api('auth/logout','POST',{})}catch{alert('Сервер не подтвердил выход. Повторите попытку.');return}sessionStorage.removeItem(keyName);location.reload()};$('#ownerLogin').hidden=!permission.canActivate;document.querySelector('[data-act="profile"]').hidden=!me.id;$('#shell').hidden=false;$('#gate').hidden=true;await render('home')}catch(e){$('#shell').hidden=true;$('#gate').hidden=false;$('#gateMessage').textContent=e.message.includes('заблокирована')||e.message.includes('ограничен')?e.message:'Нет связи с сервером архива. Повторите попытку.';}}
+async function start(){
+ $('#recheck').disabled=true;
+ try{await init()}finally{$('#recheck').disabled=false}
+}
+$('#recheck').onclick=start;
+$('#clearSession').onclick=()=>{storeKey('');access='';location.reload()};
+$('#probe').href=(typeof service==='string'?service:location.origin)+'/health';
+async function init(){try{
+ const original=access;
+ let result;
+ try{result=await api('me')}catch(e){
+ if(!e.network)throw e;
+ await new Promise(resolve=>setTimeout(resolve,700));result=await api('me')}
+ if(original!==access)return;
+ permission=result;if(access&&permission.guest){storeKey('');access=''}me=permission.me;$('#leave').hidden=!access;$('#leave').onclick=async()=>{try{await api('auth/logout','POST',{})}catch{alert('Сервер не подтвердил выход. Повторите попытку.');return}storeKey('');location.reload()};$('#ownerLogin').hidden=!permission.canActivate;document.querySelector('[data-act="profile"]').hidden=!me.id;$('#shell').hidden=false;$('#gate').hidden=true;await render('home')}catch(e){gateError(e.network||e.known||e.status?e.message:'Ошибка запуска интерфейса. Обновите страницу и повторите попытку.')}}
 
-{init();setInterval(async()=>{
+{start();setInterval(async()=>{
 if(tab==='channels'||busy||!me||document.hidden||!me.id||$('#shell').hidden)return;
 const prev=version;
 try{const next=await api('me');if(tab==='channels'||busy||prev!==version||document.querySelector('dialog[open]'))return;
@@ -336,4 +376,5 @@ if(detail?.dossier)await openD(detail.dossier.id);else if(detail?.id)await openL
 if(q&&document.querySelector('#search')){$('#search').value=q;$('#search').dispatchEvent(new Event('input'))}
 }catch{await render(tab)}},15000)}
 })();</script></body></html>
+
 
