@@ -30,6 +30,28 @@ function assignUnits(r){
  });
  $('#formFields').style.gridTemplateColumns='1fr';
 }
+const moderate=()=>!!(me.owner||me.admin);
+let discussionItems=[];
+function manageButtons(x){
+ return moderate()?'<div class="actions">'+btn('Редактировать','postEdit',x.id)+btn('Удалить','channelDelete',x.id,'danger')+'</div>':''
+}
+async function changeChannelItem(id,remove){
+ const unit=board,target=thread,page=part,guide=target.startsWith('guide:'),root=id===target;
+ const x=(guide?guideItems:discussionItems).find(v=>v.id===id);
+ if(!moderate()||!x)return;
+ const path='channels/'+unit+(guide?'?guide='+target.slice(6):'?topic='+target);
+ const save=async values=>{
+ try{
+ await api(path,remove?'DELETE':'PATCH',{...values,id,revision:x.revision});
+ if(board===unit&&thread===target)await showChannel(unit,remove&&root?'':target,remove?0:page)
+ }catch(e){if(e.status===403)refreshAccess(e.message);else if(e.status!==409)alert(e.message);throw e}
+ };
+ if(remove){
+ const label=root?'тему со всеми ответами':guide?'публикацию':'ответ';
+ if(confirm('Удалить '+label+' «'+(x.title||x.message).slice(0,90)+'»? Действие нельзя отменить.'))await save({confirm:id})
+ }else form(root?'Редактировать тему':'Редактировать ответ',[...(root?[field('Заголовок','title',x.title)]:[]),field('Текст','message',x.message,'textarea')],save)
+}
+
 const guides={about:['Об отделе','Расскажите о задачах отдела и о том, с чего начать.'],rules:['Правила','Добавьте правила для участников отдела.'],resources:['Полезные материалы','Поделитесь инструкциями, документами или ссылками.']};
 let guideItems=[];
 function guideMenu(active){
@@ -43,11 +65,11 @@ function linkedText(value){
 }
 function guideContent(d,k,writable){
  guideItems=d.items;
- return '<div class="stream">'+d.items.map(x=>'<article class="panel message">'+meta(x)+(x.revision>1?'<small>Обновлено · '+esc(fmt(x.updated_at))+'</small>':'')+'<h3>'+esc(x.title)+'</h3><div class="plain">'+linkedText(x.message)+'</div>'+(writable&&x.mine?btn('Редактировать','guideEdit',x.id):'')+'</article>').join('')+'</div>'+(d.items.length?'':empty('Публикаций пока нет',writable?guides[k][1]:'Здесь появятся публикации участников отдела.'))
+ return '<div class="stream">'+d.items.map(x=>'<article class="panel message">'+meta(x)+(x.revision>1?'<small>Обновлено · '+esc(fmt(x.updated_at))+'</small>':'')+'<h3>'+esc(x.title)+'</h3><div class="plain">'+linkedText(x.message)+'</div>'+(writable&&(x.mine||moderate())?btn('Редактировать','guideEdit',x.id):'')+(moderate()?btn('Удалить','channelDelete',x.id,'danger'):'')+'</article>').join('')+'</div>'+(d.items.length?'':empty('Публикаций пока нет',writable?guides[k][1]:'Здесь появятся публикации участников отдела.'))
 }
 function guideEditor(id){
  const unit=board,k=thread.slice(6),page=part,x=guideItems.find(v=>v.id===id);
- if(!guides[k]||!myUnits().includes(unit)||(id&&!x?.mine))return;
+ if(!guides[k]||!visibleUnits().includes(unit)||(id&&(!x||(!x.mine&&!moderate()))))return;
  form((x?'Редактировать · ':'Добавить · ')+guides[k][0],[field('Заголовок','title',x?.title||''),field('Текст и ссылки (https://…)','message',x?.message||'','textarea')],async v=>{
  try{await api('channels/'+unit+'?guide='+k,'POST',{...v,...(x?{id:x.id,revision:x.revision}:{})});
  if(board===unit&&thread==='guide:'+k)await showChannel(unit,thread,x?page:0)}
@@ -55,7 +77,7 @@ function guideEditor(id){
  })
 }
 
-function wipeChannel(){guideItems=[];
+function wipeChannel(){discussionItems=[];guideItems=[];
  epoch++;board='';thread='';part=0;
  if(tab==='channels'){
  $('#main').replaceChildren();detail=null;rows=[];
@@ -68,8 +90,8 @@ function refreshAccess(msg){
 }
 function meta(x){return '<div class="postMeta">'+esc(x.author)+' · '+esc(fmt(x.created_at))+'</div>'}
 function postHTML(x,root){
- const quote=!root&&x.parent!==thread?'<blockquote>'+esc(x.replying_to)+' · '+esc(x.excerpt)+'</blockquote>':'';
- return '<article class="panel message">'+meta(x)+quote+'<div class="plain">'+esc(x.message)+'</div>'+(myUnits().includes(board)?btn('Ответить','respond',x.id):'')+'</article>'
+ const quote=!root&&x.parent!==thread?'<blockquote>'+(x.replying_to?esc(x.replying_to)+' · '+esc(x.excerpt):'Ответ удалён')+'</blockquote>':'';
+ return '<article class="panel message">'+meta(x)+quote+'<div class="plain">'+esc(x.message)+'</div>'+(visibleUnits().includes(board)?btn('Ответить','respond',x.id):'')+manageButtons(x)+'</article>'
 }
 async function showChannel(key,topic='',page=0,quiet=false){
  if(!visibleUnits().includes(key))return refreshAccess('Доступ к отделу закрыт');
@@ -77,17 +99,17 @@ async function showChannel(key,topic='',page=0,quiet=false){
  board=key;thread=topic;part=page;tab='channels';nav();
  if(!quiet)$('#main').innerHTML=head('Каналы отделов','Загрузка…');
  try{
- const guide=topic.startsWith('guide:')?topic.slice(6):'';if(!quiet)guideItems=[];
+ const guide=topic.startsWith('guide:')?topic.slice(6):'';if(!quiet){guideItems=[];discussionItems=[];}
  const d=await api('channels/'+key+(guide?'?guide='+guide:'?topic='+encodeURIComponent(topic))+'&page='+page);
  if(n!==epoch||tab!=='channels'||document.hidden)return;
  const switches=visibleUnits().map(k=>btn(divisions[k][0],'switchUnit',k,k===key?'primary':'')).join('');
  const title=guide?guides[guide][0]:topic?esc(d.root.title):'Отдел «'+divisions[key][0]+'»';
- const writable=myUnits().includes(key);
+ const writable=visibleUnits().includes(key);
  const tools=guide?(writable?btn('Добавить публикацию','guideNew','','primary'):'<span class="tag">Только чтение</span>'):!writable?(topic?btn('Все темы','switchUnit',key):'')+'<span class="tag">Только чтение</span>':topic?btn('Все темы','switchUnit',key)+btn('Ответить','respond',topic,'primary'):btn('Создать тему','newTopic','','primary');
  let result='<div class="actions unitTabs">'+switches+'</div>'+head(title,topic?'Отдел «'+divisions[key][0]+'»':divisions[key][1],tools);
  if(!topic||guide)result+=guideMenu(guide);
  if(guide)result+=guideContent(d,guide,writable);else{
- if(topic)result+=postHTML(d.root,true)+'<h2 class="replyTitle">Ответы</h2>';
+ discussionItems=topic?[d.root,...d.items]:[];if(topic)result+=postHTML(d.root,true)+'<h2 class="replyTitle">Ответы</h2>';
  result+='<div class="stream">'+d.items.map(x=>topic?postHTML(x,false):'<button class="panel topic" data-act="topic" data-id="'+esc(x.id)+'">'+meta(x)+'<h3>'+esc(x.title)+'</h3><p>'+esc(x.excerpt)+'</p><span>Ответов · '+Number(x.replies)+'</span></button>').join('')+'</div>';
  if(!d.items.length)result+=empty(topic?'Пока нет ответов':'Нет тем',!writable?'Публиковать сообщения могут участники отдела.':topic?'Ответьте на публикацию, чтобы начать обсуждение.':'Создайте первую тему для участников отдела.');
  }
@@ -96,7 +118,7 @@ async function showChannel(key,topic='',page=0,quiet=false){
  }catch(e){if(n===epoch)refreshAccess(e.message)}
 }
 function compose(parent){
- if(!myUnits().includes(board))return notice('Только чтение');
+ if(!visibleUnits().includes(board))return notice('Только чтение');
  const unit=board,root=thread;
  form(parent?'Ответить в теме':'Новая тема · '+divisions[unit][0],[...(parent?[]:[field('Заголовок','title')]),field(parent?'Ответ':'Публикация','message','','textarea')],async v=>{
  if(!v.message.trim()||(!parent&&!v.title.trim())){alert('Заполните все поля');throw Error('Заполните все поля')}
@@ -149,7 +171,7 @@ const archiveLevel=()=>me.owner?5:me.clearance;const role=n=>n?'О'+n:'ОЖИД�
  function nav(){let links=['home',...(visibleUnits().length?['channels']:[]),...(archiveLevel()>=2?['staff','subject']:[]),...(archiveLevel()>=1?['lessons']:[]),...(permission.canLogs?['logs']:[]),...(permission.canManage?['members']:[])];$('#nav').innerHTML=links.map(k=>'<button data-nav="'+k+'" class="'+(tab===k?'active':'')+'"><span>'+({channels:'◫',home:'⌂',staff:'☷',subject:'◈',lessons:'▤',logs:'≡',members:'⚙'}[k])+'</span>'+labels[k]+'</button>').join('');$('#identity').innerHTML='<strong>'+esc(me.alias)+'</strong><span>'+role(me.clearance)+(me.owner?' · ВЛАДЕЛЕЦ':me.admin?' · АДМИН':'')+'</span>';}
  function head(title,subtitle,actions='',eyebrow='First Light / INTERNAL NETWORK'){return '<div class="headline"><div><div class="eyebrow">'+eyebrow+'</div><h1>'+title+'</h1>'+(subtitle?'<p>'+subtitle+'</p>':'')+'</div>'+(actions?'<div class="actions">'+actions+'</div>':'')+'</div>'}
  function field(label,name,value='',type='text',opts){return {label,name,value,type,opts}};const optionLevels=(min=1)=>Array.from({length:Math.max(0,archiveLevel()-min+1)},(_,i)=>[String(i+min),'О'+(i+min)]);
- function form(title,fields,onSave){$('#modalTitle').textContent=title;let f=$('#formFields');f.style.gridTemplateColumns='';$('#dialog').style.visibility='';f.innerHTML=fields.map(x=>'<label class="field '+(x.type==='textarea'?'wide':'')+'"><span>'+esc(x.label)+'</span>'+(x.type==='textarea'?'<textarea name="'+x.name+'" rows="7">'+esc(x.value)+'</textarea>':x.type==='select'?'<select name="'+x.name+'">'+x.opts.map(([k,v])=>'<option value="'+esc(k)+'" '+(String(x.value)===String(k)?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>':x.type==='checkbox'?'<input type="checkbox" name="'+x.name+'" '+(x.value?'checked':'')+'>':'<input type="'+x.type+'" name="'+x.name+'" value="'+esc(x.value)+'">')+'</label>').join('');if(fields.some(x=>x.name==='displayLevel')){let tip=document.createElement('p');tip.className='wide';tip.style.gridColumn='1 / -1';tip.textContent='Уровень виден в профиле и списке персонала. При любом допуске вам доступны весь общий архив и управление. Вы можете читать все каналы. Для публикации нужно состоять в отделе.';f.append(tip)}$('#dialog').showModal();$('#editor').onsubmit=async e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));for(let x of fields)if(x.type==='checkbox')data[x.name]=!!data[x.name];let save=$('#save');save.disabled=true;try{await onSave(data);$('#dialog').close();notice('Сохранено');}catch(e){if(e.message.includes('Позывной')&&title!=='Мой профиль')alert(e.message);notice(e.message)}finally{save.disabled=false}}}
+ function form(title,fields,onSave){$('#modalTitle').textContent=title;let f=$('#formFields');f.style.gridTemplateColumns='';$('#dialog').style.visibility='';f.innerHTML=fields.map(x=>'<label class="field '+(x.type==='textarea'?'wide':'')+'"><span>'+esc(x.label)+'</span>'+(x.type==='textarea'?'<textarea name="'+x.name+'" rows="7">'+esc(x.value)+'</textarea>':x.type==='select'?'<select name="'+x.name+'">'+x.opts.map(([k,v])=>'<option value="'+esc(k)+'" '+(String(x.value)===String(k)?'selected':'')+'>'+esc(v)+'</option>').join('')+'</select>':x.type==='checkbox'?'<input type="checkbox" name="'+x.name+'" '+(x.value?'checked':'')+'>':'<input type="'+x.type+'" name="'+x.name+'" value="'+esc(x.value)+'">')+'</label>').join('');if(fields.some(x=>x.name==='displayLevel')){let tip=document.createElement('p');tip.className='wide';tip.style.gridColumn='1 / -1';tip.textContent='Уровень виден в профиле и списке персонала. При любом допуске вам доступны весь общий архив и управление. Вы можете управлять публикациями во всех отделах.';f.append(tip)}$('#dialog').showModal();$('#editor').onsubmit=async e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));for(let x of fields)if(x.type==='checkbox')data[x.name]=!!data[x.name];let save=$('#save');save.disabled=true;try{await onSave(data);$('#dialog').close();notice('Сохранено');}catch(e){if(e.message.includes('Позывной')&&title!=='Мой профиль')alert(e.message);notice(e.message)}finally{save.disabled=false}}}
  function card(d){return '<button class="record" data-act="open" data-id="'+esc(d.id)+'"><div class="record-top"><span class="mono">'+(d.kind==='staff'?'PERSONNEL':'SUBJECT')+' / '+esc(d.id.slice(0,8).toUpperCase())+'</span>'+badge(d.clearance)+'</div><h3>'+esc(d.name)+'</h3><p>'+esc(d.category||'Без категории')+(d.callsign?' · '+esc(d.callsign):'')+'</p><div class="record-bottom"><span>'+esc(d.status||'Статус не указан')+'</span><span>'+esc(d.last_caught||'')+'</span></div></button>'}
  async function render(t){if(tab==='channels')wipeChannel();tab=t;detail=null;nav();const w=$('#main');w.innerHTML=head(labels[t], 'Загрузка…');try{
  if(t==='channels')return showChannel(visibleUnits()[0]);
@@ -166,7 +188,7 @@ const archiveLevel=()=>me.owner?5:me.clearance;const role=n=>n?'О'+n:'ОЖИД�
  async function openL(id){let l=await api('lessons/'+id);detail=l;$('#main').innerHTML=head(esc(l.title),esc(l.category),btn('Назад','back')+(archiveLevel()>=4?btn('Редактировать','lessonEdit',id,'primary')+btn('Удалить','lessonDelete',id,'danger'):''))+'<div class="panel lesson">'+badge(l.clearance)+'<p class="plain">'+esc(l.body)+'</p></div>'}
  document.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b)return;let a=b.dataset.act,id=b.dataset.id;if(b.dataset.nav){await render(b.dataset.nav);return;}try{switch(a){
  case 'units':assignUnits(rows.find(r=>r.id===id));break;
- case 'guide':await showChannel(board,'guide:'+id);break; case 'guideNew':guideEditor();break;case 'guideEdit':guideEditor(id);break;case 'switchUnit':detail=null;rows=[];await showChannel(id);break;
+ case 'postEdit':await changeChannelItem(id,false);break;case 'channelDelete':await changeChannelItem(id,true);break;case 'guide':await showChannel(board,'guide:'+id);break; case 'guideNew':guideEditor();break;case 'guideEdit':guideEditor(id);break;case 'switchUnit':detail=null;rows=[];await showChannel(id);break;
  case 'topic':await showChannel(board,id);break;
  case 'channelPage':await showChannel(board,thread,Number(id));break;
  case 'newTopic':compose(null);break;
