@@ -643,6 +643,20 @@ dialog.sizeWindow:not(#dialog) form>.actions:last-child{position:sticky;bottom:0
 @media(pointer:coarse){.sizeGrip{width:34px;height:34px}.sizeText .sizeGrip{width:30px;height:30px}}
 @media(max-width:500px){dialog.sizeWindow[open]{padding-inline:12px}}
 @media(max-height:285px){#dialog.sizeWindow #editor{overflow:auto}#dialog.sizeWindow #formFields{flex:none;overflow:visible}}
+.objectWrap{min-width:0;min-height:0;position:relative;container-type:inline-size}@container(max-width:222px){.hasGroupAction .objectMini .miniState time{display:none}}.objectMini .miniState time{white-space:nowrap;flex:none}
+.objectMini{width:100%;height:100%}
+.objectMini .miniInfo b{color:#c4d9f6}
+.objectMini .miniState{justify-content:space-between;color:#edf4ff;font-weight:600;min-height:26px}
+.objectMini .miniState span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.objectMini .miniState time{font-weight:400;color:#aec4df;font-size:12px}
+.objectMini .miniTags small{flex-shrink:0}
+.hasGroupAction .objectMini .miniState{padding-right:36px}
+.objectWrap .groupTool{position:absolute;bottom:6px;right:8px;display:grid;place-items:center;width:34px;min-height:32px;padding:4px;border:1px solid #435c7d;background:#182e4a;color:#c9d9ed}
+.objectWrap .groupTool:hover,.objectWrap .groupTool:focus-visible{color:white;border-color:white}
+@container roster (height < 445px){.objectWrap .groupTool{bottom:4px;right:5px}}
+@container roster (height < 358px){.objectWrap .groupTool{bottom:3px;right:4px;min-height:26px;width:28px}.objectMini .miniState{min-height:21px}}
+@media(max-width:850px){.objectWrap .groupTool{min-height:38px;width:38px;right:7px;bottom:5px}.hasGroupAction .objectMini .miniState{padding-right:42px}}
+@media(min-width:1000px) and (max-width:1120px){.objectMini .miniState time{display:none}.objectWrap .objectMini{padding-inline:9px}.objectMini .miniTop{gap:7px}}
 </style></head><body><div class="gate panel" id="gate"><span class="heroMark" aria-hidden="true"></span><h1>Защищённый терминал</h1><div id="entryTabs" role="group" aria-label="Доступ к архиву"><button type="button" data-account="login">Вход</button><button type="button" data-account="register">Регистрация</button></div><div id="entryBody"></div><button id="entryOwner" data-account="activate" hidden>Привязать владельца</button><div id="diagnosis" hidden><p id="gateMessage" role="alert"></p><div class="actions"><button id="recheck">Повторить подключение</button><button id="clearSession" hidden>Забыть сеанс в этой вкладке</button></div><p><a id="probe" target="_blank" rel="noopener noreferrer">Проверить сервер ↗</a></p><p>Если проверка не открывается, попробуйте другую сеть. Если видите «Сервер доступен», вернитесь сюда и повторите подключение.</p></div></div><div id="shell" class="shell" hidden><aside><div class="brand"><div class="mark" aria-hidden="true"></div><div><strong>First Light</strong><small>База данных</small></div></div><nav id="nav"></nav></aside><div class="workspace"><header class="agentBar"><div id="identity"></div><button class="gear" type="button" aria-label="Настройки профиля" title="Настройки" data-act="profile"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.2 2.8 3-1.3 2.3.8 2 2.3.6v3.7l-2.6.6-1 2 1.1 2.2-2.8 2.8-2.3-1.3-2 .8-.6 2.5H10l-.6-2.5-2-.9-2.3 1.3-2.8-2.9 1.3-2.3-.8-2L.5 15v-3.7l2.6-.6 1-2L3 6.5l2.8-2.8 2.3 1.4 1.4-.7Z" transform="translate(1 0) scale(.9 .86)"/><circle cx="12" cy="12" r="3.5"/></svg></button></header><main class="main" id="main"></main></div></div><dialog id="dialog"><div class="sectionhead"><h2 id="modalTitle"></h2><button data-act="cancel">×</button></div><form id="editor"><div class="formfields" id="formFields"></div><div class="actions" id="editorActions"><button class="primary" id="save" form="editor" type="submit">Сохранить</button></div></form><div class="actions" id="profileActions" hidden><button data-act="refresh">Обновить</button><button id="leave">Выйти</button><button id="ownerLogin" data-account="activate" hidden>Привязать владельца</button></div></dialog><div id="notice" role="status" hidden></div><dialog id="accountBox" style="max-width:460px"><form id="accountForm"><h2 id="accountTitle"></h2><p id="accountHint"></p>
 <label class="field" id="codeField" hidden>Одноразовый код<input id="ownerCode" type="password" maxlength="64" autocomplete="off" spellcheck="false"></label><label class="field" id="aliasField">Позывной<input id="accountAlias" autocomplete="username" required maxlength="60"></label>
 <label class="field" id="discordField" hidden>Имя пользователя Discord<input id="accountDiscord" placeholder="@sever.01" autocapitalize="none" autocomplete="off" spellcheck="false" disabled><small class="discordHint">Например, @sever.01 или sever.01. Контакт виден вам, владельцу и администраторам. Принадлежность аккаунта не проверяется.</small></label>
@@ -1682,12 +1696,12 @@ function grouped(items){
  for(const d of items){const k=groupKey(d.groupName);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(d)}
  return [...groupNames(),''].map(g=>{
  const set=groups.get(groupKey(g));if(!set)return '';
- return '<div class="groupTitle"><h2>'+esc(g||'Без группы')+'</h2><span>'+set.length+'</span>'+badges(set[0].groupTags)+(permission.canManage&&g?btn('Теги группы','groupTags',set[0].id):'')+'</div>'+set.map(card).join('')
+ return set.map(card).join('')
  }).join('')
 }
 function showRegistry(t){
  const subject=t==='subject',q=$('#filter'),list=$('#list'),group=$('#groupFilter'),type=$('#typeFilter');
- list.classList.toggle('staffGrid',!subject);
+ list.classList.add('staffGrid');list.classList.toggle('objectGrid',subject);
  function matches(control,value){return !control.value||(control.value==='none'?!value:control.value==='v:'+groupKey(value))}
  function filter(){
  const term=q.value.trim().toLowerCase();
@@ -1759,7 +1773,21 @@ function staffFields(d){
  type.parentElement.after(wrap)
 }
 
-function card(d){return '<button class="record" data-act="open" data-id="'+esc(d.id)+'"><div class="record-top"><span class="mono">'+'SUBJECT'+' / '+esc(d.id.slice(0,8).toUpperCase())+'</span>'+(d.kind==='subject'?'':badge(d.clearance))+'</div><div class="caseName">'+avatarTile(d)+'<h3>'+esc(d.name)+'</h3></div>'+badges(d.tagIds)+(d.kind==='subject'?'<div class="taxonomy"><span>'+esc(d.groupName||'Без группы')+'</span><span>'+esc(d.creature||'Тип не указан')+'</span></div>':staffCard(d))+(d.kind==='subject'?(d.callsign?'<p>'+esc(d.callsign)+'</p>':''):'<p>'+esc(d.category||'Без категории')+(d.callsign?' · '+esc(d.callsign):'')+'</p>')+'<div class="record-bottom"><span>'+esc(d.status||'Статус не указан')+'</span><span>'+esc(d.kind==='staff'?'':d.last_caught||'')+'</span></div></button>'}
+function card(d){
+ const own=tagCatalog.filter(t=>tagIds(d.tagIds).includes(t.id));
+ const shared=tagCatalog.filter(t=>tagIds(d.groupTags).includes(t.id)&&!own.includes(t));
+ const tags=[...own,...shared],group=d.groupName||'Без группы',type=d.creature||'Тип не указан';
+ const canTag=permission.canManage&&d.groupName;
+ const tip=[d.name,d.callsign,group,type,...tags.map(t=>t.label),d.status,d.last_caught].filter(Boolean).join(' · ');
+ return '<div class="objectWrap'+(canTag?' hasGroupAction':'')+'">'+
+ '<button class="record miniAgent objectMini" data-act="open" data-id="'+esc(d.id)+'" title="'+esc(tip)+'">'+
+ '<span class="miniTop">'+avatarTile(d)+'<span class="miniWho"><strong>'+esc(d.name)+'</strong>'+(d.callsign&&d.callsign!==d.name?'<span>'+esc(d.callsign)+'</span>':'')+'</span></span>'+
+ '<span class="miniInfo"><b>'+esc(group)+'</b><span>'+esc(type)+'</span></span>'+
+ '<span class="chips miniTags">'+(tags.length?tagChip(tags[0]):'')+(tags.length>1?'<small>+'+(tags.length-1)+'</small>':'')+'</span>'+
+ '<span class="miniState"><span>'+esc(d.status||'Статус не указан')+'</span>'+(d.last_caught?'<time>'+esc(d.last_caught)+'</time>':'')+'</span></button>'+
+ (canTag?'<button class="groupTool" type="button" data-act="groupTags" data-id="'+esc(d.id)+'" title="Теги группы · '+esc(group)+'" aria-label="Теги группы · '+esc(group)+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17" aria-hidden="true"><path d="M3 4h9l9 9-8 8-10-10z"/><circle cx="8" cy="8" r="1.25"/></svg></button>':'')+'</div>'
+}
+
  async function render(t){closeGallery();if(tab==='channels'){if(aboutDraft&&!confirm('Выйти без сохранения описания?'))return;wipeChannel()}tab=t;detail=null;nav();const w=$('#main');w.innerHTML=head(labels[t], 'Загрузка…');try{
  if(t==='channels')return showChannel(visibleUnits()[0]);
  if(t==='home'){w.innerHTML=head('Оперативный терминал','')+'<section class="hero"><div class="heroMark" aria-hidden="true"></div><div><h2>Добро пожаловать, '+esc(me.alias)+'</h2><p><strong>Первый Свет (FIRSTLIGHT)</strong> — секретная правительственная программа США, занимающаяся выявлением, расследованием и устранением сверхъестественной угрозы, скрывая её существование от широкой общественности.</p></div></section>'+accountButtons()+(visibleUnits().length?'<section class="panel unitTabs"><h2>Каналы отделов</h2><div class="actions">'+visibleUnits().map(k=>btn(unitName(k),'switchUnit',k)).join('')+'</div></section>':'')+(!me.id?'':me.clearance===0&&!permission.canManage&&!visibleUnits().length?empty('Доступ ожидает подтверждения','Владелец или администратор назначит вам допуск.'):'<div class="cards">'+['staff','subject','lessons','logs','members'].filter(k=>k==='logs'?permission.canLogs:k==='members'?permission.canManage:k==='lessons'?archiveLevel()>=1:archiveLevel()>=2).map(k=>'<button class="module" data-nav="'+k+'"><span class="moduleIcon">'+({staff:'☷',subject:'◈',lessons:'▤',logs:'≡',members:'⚙'}[k])+'</span><h3>'+labels[k]+'</h3><p>'+({staff:'Личные дела и сведения об оперативниках',subject:'Аномальные существа и лица интереса',lessons:'Лекции, регламенты и инструкции',logs:'История архива',members:'Назначение допусков и администраторов'}[k])+'</p><small>ОТКРЫТЬ РАЗДЕЛ</small></button>').join('')+'</div>');return;}
