@@ -708,7 +708,44 @@ dialog.sizeWindow[open]{padding-top:31px}
 .staffGrid .miniAgent .miniTags:has(.chip:nth-child(3)) .chip{font-size:clamp(12px,5cqw,14px);padding-inline:clamp(3px,1.9cqw,7px);min-width:min(36px,24%);max-width:48%}
 .staffGrid .miniAgent .miniTags small{white-space:nowrap;font-size:clamp(12px,5.5cqw,15px)}
 @container mini (width < 195px){.staffGrid .miniAgent .miniTags{gap:2px}.staffGrid .miniAgent .miniTags .chip{padding-inline:3px}}
-</style></head><body><div class="gate panel" id="gate"><span class="heroMark" aria-hidden="true"></span><h1>Защищённый терминал</h1><div id="entryTabs" role="group" aria-label="Доступ к архиву"><button type="button" data-account="login">Вход</button><button type="button" data-account="register">Регистрация</button></div><div id="entryBody"></div><button id="entryOwner" data-account="activate" hidden>Привязать владельца</button><div id="diagnosis" hidden><p id="gateMessage" role="alert"></p><div class="actions"><button id="recheck">Повторить подключение</button><button id="clearSession" hidden>Забыть сеанс в этой вкладке</button></div><p><a id="probe" target="_blank" rel="noopener noreferrer">Проверить сервер ↗</a></p><p>Если проверка не открывается, попробуйте другую сеть. Если видите «Сервер доступен», вернитесь сюда и повторите подключение.</p></div></div><div id="shell" class="shell" hidden><aside><div class="brand"><div class="mark" aria-hidden="true"></div><div><strong>First Light</strong><small>База данных</small></div></div><nav id="nav"></nav></aside><div class="workspace"><header class="agentBar"><div id="identity"></div><button class="gear" type="button" aria-label="Настройки профиля" title="Настройки" data-act="profile"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.2 2.8 3-1.3 2.3.8 2 2.3.6v3.7l-2.6.6-1 2 1.1 2.2-2.8 2.8-2.3-1.3-2 .8-.6 2.5H10l-.6-2.5-2-.9-2.3 1.3-2.8-2.9 1.3-2.3-.8-2L.5 15v-3.7l2.6-.6 1-2L3 6.5l2.8-2.8 2.3 1.4 1.4-.7Z" transform="translate(1 0) scale(.9 .86)"/><circle cx="12" cy="12" r="3.5"/></svg></button></header><main class="main" id="main"></main></div></div><dialog id="dialog"><div class="sectionhead"><h2 id="modalTitle"></h2><button data-act="cancel">×</button></div><form id="editor"><div class="formfields" id="formFields"></div><div class="actions" id="editorActions"><button class="primary" id="save" form="editor" type="submit">Сохранить</button></div></form><div class="actions" id="profileActions" hidden><button data-act="refresh">Обновить</button><button id="leave">Выйти</button><button id="ownerLogin" data-account="activate" hidden>Привязать владельца</button></div></dialog><div id="notice" role="status" hidden></div><dialog id="accountBox" style="max-width:460px"><form id="accountForm"><h2 id="accountTitle"></h2><p id="accountHint"></p>
+.themePicker{grid-column:1/-1;min-width:0}
+.themePicker h3{margin:0 0 10px}
+.themePicker button{display:inline-flex;align-items:center;gap:8px;font-size:15px;padding:8px 11px}
+.themePicker i{width:18px;height:18px;border-radius:50%;border:1px solid #8797aa}
+.themePicker button[aria-pressed=true]{outline:2px solid currentColor;outline-offset:-3px}
+.themePicker small{display:block;margin-top:12px}
+.mixPanel{margin-top:14px;font:15px var(--mono)}
+.mixPanel label{display:grid;grid-template-columns:22px minmax(0,1fr) 40px;align-items:center;gap:12px}
+.mixPanel input[type=range]{padding:0;cursor:pointer;height:32px;accent-color:#e45962}
+.mixPanel label:nth-child(2) input{accent-color:#24b879}.mixPanel label:nth-child(3) input{accent-color:#409dff}
+html[data-tone]{--fg:var(--ui-ink);--muted:var(--ui-soft);--line:var(--ui-stroke);--bg:var(--ui-base);--panel:var(--ui-sheet);--accent:var(--ui-hot)}
+html[data-tone=light]{color-scheme:light}
+html[data-tone] body,html[data-tone] body:has(#gate:not([hidden])){background:var(--ui-base);color:var(--fg)}
+html[data-tone] :is(aside,.agentBar){background:var(--ui-navbg);border-color:var(--line)}
+html[data-tone] :is(dialog,.panel,#gate,.module,.record,.staffGrid .record.miniAgent,.hero,.message,.reportCard,.folderTabs button,.inlineFilm,.editPreview,.palette,.fileHero,.caseStrip,.groupTitle,.tagPicker,.photoPicker,.unitWriter,.formatBar,#entryTabs,dialog.sizeWindow form>.actions:last-child){background:var(--ui-sheet);color:var(--fg);border-color:var(--line)}
+html[data-tone] :is(input:not([type=range],[type=checkbox]),textarea,select,button:not(.chip,.primary,.danger,[data-act=switchUnit],.veil),.taxonomy span,.plain pre,.plain code,.fileImages h3 span,.groupTool){background:var(--ui-raised);color:var(--fg);border-color:var(--line)}
+html[data-tone] :is(h1,h2,h3,h4,.headline p,.hero p,.record p,.module p,.module small,.brand strong,.brand small,.moduleIcon,.miniWho strong,.miniWho span,.miniInfo,.miniInfo b,.miniState,.miniState time,.miniTags small,.fileBody dt,.fileBody dd,.fileBody footer,.fileAlias,.fileState,.postMeta,.unitPage .plain,.reportMeta,.tagPicker p,.plain,.search span,.discordHint,.contactLine,.photoPicker small,.unitWriter small,.inlineFilm small,.fileMissing,.agentBar #identity strong,nav button span,.field>span,#accountHint,#diagnosis,.mono,th,td){color:var(--fg);-webkit-text-fill-color:currentColor}
+html[data-tone] :is(.brand strong,.moduleIcon,.module small,nav button span){background:none}
+html[data-tone] :is(button.primary:not([data-act=switchUnit]),nav button.active,[data-theme][aria-pressed=true],.folderTabs button[aria-pressed=true],#entryTabs button[aria-pressed=true]){background:var(--ui-hot)!important;color:var(--ui-reverse)!important;border-color:var(--ui-hot)!important}
+html[data-tone] nav button.active span{color:var(--ui-reverse)!important}
+html[data-tone] :is(a,.plain a,.inlineFilm a){color:var(--ui-hot)}
+html[data-tone] input::placeholder,html[data-tone] textarea::placeholder{color:var(--ui-soft);opacity:1}
+html[data-tone] button:hover{outline:1px solid var(--ui-hot)}
+html[data-tone] :is(input,textarea,button,select):focus-visible{outline:2px solid var(--ui-hot);outline-offset:-2px}
+html[data-tone=light] :is(.mark,.heroMark){filter:brightness(0);mix-blend-mode:normal}
+html[data-tone=light] :is(#leave,.danger,#accountError,.mediaProblem){color:#9e1630!important}
+html[data-tone=light] button.danger{background:#ffedf1}
+html[data-tone] :is(.agentBar,.headline,.workspace .main)>.headline{color:var(--fg)}
+html[data-tone] .unitTabs button.primary{outline-color:var(--fg)}
+.plain:has(.unitShot,.inlinePreview){display:flow-root;container-type:inline-size}
+.plain .unitShot img{width:100%;height:auto;object-fit:contain}
+.plain .inlineFilm,.plain pre{clear:both}
+@container(min-width:470px){
+ .plain .unitShot:has(~ .richLine),.plain .inlinePreview:has(~ .richLine){float:left;clear:left;width:min(42%,380px);margin:5px 22px 12px 0;padding:0}
+ .plain :is(.unitShot,.inlinePreview)~:is(ol,ul){display:flow-root}
+}
+@container(max-width:469px){.plain :is(.unitShot,.inlinePreview){float:none;max-width:100%;margin:12px auto}}
+html[data-tone] .folderTabs button[aria-pressed=true] strong{color:var(--ui-reverse)} html[data-tone] :is(.record-bottom,.reportCard,.reportList,.message .plain,.lesson .plain,.miniState>span:not(.clearance),.reportMeta,.reportCard small,.fileBody small,.unitPage .plain,.field label,.miniTags small,.fileMissing summary){color:var(--fg)} html[data-tone] .unitTabs button.primary{outline:2px solid var(--fg)} </style></head><body><div class="gate panel" id="gate"><span class="heroMark" aria-hidden="true"></span><h1>Защищённый терминал</h1><div id="entryTabs" role="group" aria-label="Доступ к архиву"><button type="button" data-account="login">Вход</button><button type="button" data-account="register">Регистрация</button></div><div id="entryBody"></div><button id="entryOwner" data-account="activate" hidden>Привязать владельца</button><div id="diagnosis" hidden><p id="gateMessage" role="alert"></p><div class="actions"><button id="recheck">Повторить подключение</button><button id="clearSession" hidden>Забыть сеанс в этой вкладке</button></div><p><a id="probe" target="_blank" rel="noopener noreferrer">Проверить сервер ↗</a></p><p>Если проверка не открывается, попробуйте другую сеть. Если видите «Сервер доступен», вернитесь сюда и повторите подключение.</p></div></div><div id="shell" class="shell" hidden><aside><div class="brand"><div class="mark" aria-hidden="true"></div><div><strong>First Light</strong><small>База данных</small></div></div><nav id="nav"></nav></aside><div class="workspace"><header class="agentBar"><div id="identity"></div><button class="gear" type="button" aria-label="Настройки профиля" title="Настройки" data-act="profile"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.2 2.8 3-1.3 2.3.8 2 2.3.6v3.7l-2.6.6-1 2 1.1 2.2-2.8 2.8-2.3-1.3-2 .8-.6 2.5H10l-.6-2.5-2-.9-2.3 1.3-2.8-2.9 1.3-2.3-.8-2L.5 15v-3.7l2.6-.6 1-2L3 6.5l2.8-2.8 2.3 1.4 1.4-.7Z" transform="translate(1 0) scale(.9 .86)"/><circle cx="12" cy="12" r="3.5"/></svg></button></header><main class="main" id="main"></main></div></div><dialog id="dialog"><div class="sectionhead"><h2 id="modalTitle"></h2><button data-act="cancel">×</button></div><form id="editor"><div class="formfields" id="formFields"></div><div class="actions" id="editorActions"><button class="primary" id="save" form="editor" type="submit">Сохранить</button></div></form><div class="actions" id="profileActions" hidden><button data-act="refresh">Обновить</button><button id="leave">Выйти</button><button id="ownerLogin" data-account="activate" hidden>Привязать владельца</button></div></dialog><div id="notice" role="status" hidden></div><dialog id="accountBox" style="max-width:460px"><form id="accountForm"><h2 id="accountTitle"></h2><p id="accountHint"></p>
 <label class="field" id="codeField" hidden>Одноразовый код<input id="ownerCode" type="password" maxlength="64" autocomplete="off" spellcheck="false"></label><label class="field" id="aliasField">Позывной<input id="accountAlias" autocomplete="username" required maxlength="60"></label>
 <label class="field" id="discordField" hidden>Имя пользователя Discord<input id="accountDiscord" placeholder="@sever.01" autocapitalize="none" autocomplete="off" spellcheck="false" disabled><small class="discordHint">Например, @sever.01 или sever.01. Контакт виден вам, владельцу и администраторам. Принадлежность аккаунта не проверяется.</small></label>
 <label class="field" style="margin-top:14px">Пароль<input id="accountPass" type="password" autocomplete="current-password" maxlength="256" required></label>
@@ -1498,7 +1535,7 @@ document.addEventListener('visibilitychange',()=>{
 window.addEventListener('pagehide',()=>{if(tab==='channels')wipeChannel()});
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 
-let me,permission,tab='home',rows=[],detail=null;const labels={channels:'Каналы отделов',home:'Обзор',staff:'Личный состав',subject:'Архив объектов',lessons:'Учебный центр',logs:'Журнал действий',members:'Допуски и персонал'};const rtypes={interrogation:'Протокол допроса',note:'Заметка',evidence:'Улика',report:'Рапорт'};
+let me,permission,tab='home',rows=[],detail=null;const labels={channels:'Каналы отделов',home:'Обзор',staff:'Личный состав',subject:'Архив объектов',lessons:'Учебный центр',logs:'Журнал действий',members:'Допуски и персонал'};const staffDocs={medical:'Медкарта и биометрия',incident:'Рапорты об инцидентах',memo:'Заметки'};const rtypes={interrogation:'Протокол допроса',note:'Заметка',evidence:'Улика',report:'Рапорт'};
  
 
 const service='https://firstlight-rp-test.densesouffle128.chatgpt.site';const keyName='flr.team.v1';
@@ -1554,7 +1591,46 @@ const archiveLevel=()=>me.owner?5:me.clearance;const role=n=>n?'О'+n:'ОЖИД�
  function nav(){let links=['home',...(visibleUnits().length?['channels']:[]),...(archiveLevel()>=2?['staff','subject']:[]),...(archiveLevel()>=1?['lessons']:[]),...(permission.canLogs?['logs']:[]),...(permission.canManage?['members']:[])];$('#nav').innerHTML=links.map(k=>'<button data-nav="'+k+'" class="'+(tab===k?'active':'')+'"><span>'+({channels:'◫',home:'⌂',staff:'☷',subject:'◈',lessons:'▤',logs:'≡',members:'⚙'}[k])+'</span>'+labels[k]+'</button>').join('');$('#identity').innerHTML=(me.clearance?badge(me.clearance):'<span class="tag">Ожидание</span>')+'<strong>Агент '+esc(me.alias)+'</strong>';}
  function head(title,subtitle,actions=''){return '<div class="headline"><div><h1>'+title+'</h1>'+(subtitle?'<p>'+subtitle+'</p>':'')+'</div>'+(actions?'<div class="actions">'+actions+'</div>':'')+'</div>'}
  function field(label,name,value='',type='text',opts){return {label,name,value,type,opts}};const optionLevels=(min=1)=>Array.from({length:Math.max(0,archiveLevel()-min+1)},(_,i)=>[String(i+min),'О'+(i+min)]);
- function form(title,fields,onSave){const settings=title==='Настройки';
+ const themePresets={classic:['Исходная',[7,14,32]],light:['Светлая',[238,243,249]],blue:['Blue 90',[1,38,58]],gray:['Серая',[48,51,56]],custom:['Своя',[26,53,78]]};
+const prefKey='firstlight.appearance.1';
+let savedTheme={mode:'classic',rgb:[26,53,78]};
+try{const p=JSON.parse(localStorage.getItem(prefKey));if(p&&Object.hasOwn(themePresets,p.mode)&&Array.isArray(p.rgb)&&p.rgb.length===3&&p.rgb.every(n=>Number.isInteger(n)&&n>=0&&n<=255))savedTheme=p}catch{}
+function paintTheme(p){
+ const el=document.documentElement;
+ if(p.mode==='classic'){delete el.dataset.tone;return}
+ const rgb=p.mode==='custom'?p.rgb:themePresets[p.mode][1];
+ const [r,g,b]=rgb.map(n=>n<11?n/3294.6:((n/255+.055)/1.055)**2.4);
+ const light=.2126*r+.7152*g+.0722*b>.18;
+ const mix=(v,k)=>'rgb('+rgb.map(n=>Math.round(n*(1-k)+v*k)).join(',')+')';
+ el.dataset.tone=light?'light':'dark';
+ const tone=light?255:0;
+ const vals={base:mix(0,0),sheet:mix(tone,light?.68:.38),raised:mix(tone,light?.84:.56),navbg:mix(tone,.53),stroke:mix(255-tone,.42),ink:light?'#080f17':'#ffffff',soft:light?'#293542':'#d6e0ee',hot:light?'#153963':'#c6e4ff',reverse:light?'white':'#081624'};
+ for(const [k,v] of Object.entries(vals))el.style.setProperty('--ui-'+k,v)
+}
+paintTheme(savedTheme);
+function paletteSettings(f){
+ let draft={mode:savedTheme.mode,rgb:[...savedTheme.rgb]};
+ const pane=document.createElement('section');pane.className='themePicker wide';
+ pane.innerHTML='<h3>Палитра</h3><div class="actions">'+Object.entries(themePresets).map(([id,[label,rgb]])=>'<button type="button" data-theme="'+id+'"><i style="background:rgb('+rgb.join(',')+')"></i>'+label+'</button>').join('')+'</div><div class="mixPanel">'+['R','G','B'].map((l,i)=>'<label>'+l+'<input type="range" min="0" max="255" value="'+draft.rgb[i]+'" aria-label="'+['Красный','Зелёный','Синий'][i]+'"><output></output></label>').join('')+'<strong></strong></div><small>Предпросмотр на всём сайте. «Сохранить» запомнит выбор в этом браузере.</small>';
+ f.append(pane);
+ const controls=pane.querySelectorAll('input'),buttons=pane.querySelectorAll('button');
+ function preview(){
+ buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.theme===draft.mode)));
+ pane.querySelector('.mixPanel').hidden=draft.mode!=='custom';
+ controls.forEach((c,i)=>c.nextElementSibling.textContent=draft.rgb[i]);
+ const hex='#'+draft.rgb.map(n=>n.toString(16).padStart(2,'0')).join('');
+ pane.querySelector('strong').textContent=hex.toUpperCase();
+ pane.querySelector('[data-theme=custom] i').style.background=hex;
+ paintTheme(draft)
+ }
+ buttons.forEach(b=>b.onclick=()=>{draft.mode=b.dataset.theme;preview()});
+ controls.forEach((c,i)=>c.oninput=()=>{draft.rgb[i]=+c.value;preview()});
+ preview();
+ $('#dialog').addEventListener('close',()=>paintTheme(savedTheme),{once:true});
+ return ()=>{savedTheme=draft;try{localStorage.setItem(prefKey,JSON.stringify(draft))}catch{alert('Хранилище браузера отключено. Палитра действует до перезагрузки.')}}
+}
+
+function form(title,fields,onSave){const settings=title==='Настройки';
  $('#profileActions').hidden=!settings;
  $('#editorActions').hidden=settings;
  (settings?$('#profileActions'):$('#editorActions')).prepend($('#save'));
@@ -1565,7 +1641,7 @@ const archiveLevel=()=>me.owner?5:me.clearance;const role=n=>n?'О'+n:'ОЖИД�
  const indicator=document.createElement('span');select.previousElementSibling.append(indicator);
  function mark(){indicator.innerHTML=Number(select.value)?' '+badge(Number(select.value)):''}
  mark();select.addEventListener('change',mark)
- });if(fields.some(x=>x.name==='displayLevel')){let tip=document.createElement('p');tip.className='wide';tip.style.gridColumn='1 / -1';tip.textContent='Уровень виден в профиле и списке персонала. При любом допуске вам доступны весь общий архив и управление. Вы можете управлять публикациями во всех отделах.';f.append(tip)}showInput($('#dialog'));$('#editor').onsubmit=async e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));for(let x of fields)if(x.type==='checkbox')data[x.name]=!!data[x.name];let save=$('#save');save.disabled=true;try{await onSave(data);$('#dialog').close();notice('Сохранено');}catch(e){if(e.message.includes('Позывной')&&title!=='Настройки')alert(e.message);notice(e.message)}finally{save.disabled=false}}}
+ });if(fields.some(x=>x.name==='displayLevel')){let tip=document.createElement('p');tip.className='wide';tip.style.gridColumn='1 / -1';tip.textContent='Уровень виден в профиле и списке персонала. При любом допуске вам доступны весь общий архив и управление. Вы можете управлять публикациями во всех отделах.';f.append(tip)}const commitPalette=settings?paletteSettings(f):null;showInput($('#dialog'));$('#editor').onsubmit=async e=>{e.preventDefault();let data=Object.fromEntries(new FormData(e.target));for(let x of fields)if(x.type==='checkbox')data[x.name]=!!data[x.name];let save=$('#save');save.disabled=true;try{await onSave(data);commitPalette?.();$('#dialog').close();notice('Сохранено');}catch(e){if(e.message.includes('Позывной')&&title!=='Настройки')alert(e.message);notice(e.message)}finally{save.disabled=false}}}
  let tagCatalog=[];
 function tagIds(raw){return Array.isArray(raw)?raw:JSON.parse(raw||'[]')}
 function tagChip(t,button=false,on=false){
@@ -1861,14 +1937,14 @@ function card(d){
  if(t==='members'){rows=await api('members');const bans=me.owner?await api('networks'):[];w.innerHTML=head('Допуски и персонал','Допуск определяет доступ к материалам. Роль администратора назначает только владелец.',btn('Теги','tagManager')+(me.owner?btn('Пригласить','invite','','primary'):''))+'<div class="panel table-wrap"><table><thead><tr><th>Позывной</th><th>Допуск</th><th>Роль</th><th>Отделы</th><th>Действия</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.alias)+(r.discord?'<small class="contactLine">Discord · @'+esc(r.discord)+'</small>':'')+'</td><td>'+badge(r.clearance)+'</td><td>'+ (r.blocked?'Заблокирован':r.owner?'Владелец':r.admin?'Администратор':r.clearance?'Сотрудник':'Ожидает допуска')+'</td>'+unitCell(r)+'<td>'+(!r.owner&&r.id!==me.id&&(me.owner||!r.admin)?(r.blocked?btn('Разблокировать','unblock',r.id):btn('Изменить','memberEdit',r.id)+(me.owner&&r.unbound?btn('Новая ссылка','reissue',r.id):'')+btn('Заблокировать','block',r.id))+btn('Удалить','memberDelete',r.id,'danger'):'—')+'</td></tr>').join('')+'</tbody></table></div>'+(me.owner?'<section class="panel" style="margin-top:20px"><h3>Баны</h3><p>Доступны только отдельные подтверждённые сети за последние 7 дней. Общий адрес может затронуть других людей. Снятие запрета не разблокирует аккаунт.</p>'+(bans.map(x=>'<div class="report">'+esc(x.label)+' · '+fmt(x.since)+' '+btn('Снять запрет','lift',x.id)+'</div>').join('')||'<p>Активных запретов нет.</p>')+'</section>':'');return;}
  }catch(e){w.innerHTML=head(labels[t],'Не удалось загрузить')+empty('Ошибка',esc(e.message));}}
  function reportCards(items){
- return '<div class="reportList" aria-label="Материалы дела">'+items.map(r=>'<button type="button" class="reportCard" data-act="reportOpen" data-id="'+esc(r.id)+'" aria-haspopup="dialog"><span class="reportMeta">'+esc(rtypes[r.kind])+(r.pinned?' · Закреплено':'')+(r.photoCount?' · Фото: '+r.photoCount:'')+'</span><strong>'+esc(r.title)+'</strong><span class="reportMeta">'+esc(r.author)+' · '+esc(r.event_date||fmt(r.updated_at))+'</span></button>').join('')+'</div>'
+ return '<div class="reportList" aria-label="'+(detail.dossier.kind==='staff'?'Прилагаемая документация':'Материалы дела')+'">'+items.map(r=>'<button type="button" class="reportCard" data-act="reportOpen" data-id="'+esc(r.id)+'" aria-haspopup="dialog"><span class="reportMeta">'+esc(staffDocs[r.kind]||rtypes[r.kind])+(r.pinned?' · Закреплено':'')+(r.photoCount?' · Фото: '+r.photoCount:'')+'</span><strong>'+esc(r.title)+'</strong><span class="reportMeta">'+esc(r.author)+' · '+esc(r.event_date||fmt(r.updated_at))+'</span></button>').join('')+'</div>'
 }
 function openReport(id){
  const r=detail?.reports?.find(x=>x.id===id);if(!r)return;
  const list=$('.reportList'),scroll=list.scrollTop,dialog=document.createElement('dialog');
  dialog.id='reportView';dialog.setAttribute('aria-labelledby','reportTitle');
  const editable=archiveLevel()>=3&&(r.created_by===me.id||archiveLevel()>=4);
- dialog.innerHTML='<header><span class="mono">'+esc(rtypes[r.kind])+(r.pinned?' · ЗАКРЕПЛЕНО':'')+'</span><button type="button" autofocus>Закрыть</button></header><section><h2 id="reportTitle">'+esc(r.title)+'</h2><p class="reportMeta">'+esc(r.author)+' · Обновлено '+esc(fmt(r.updated_at))+'</p><p class="reportMeta">Дата события · '+esc(r.event_date||'Не указана')+'</p><div class="plain">'+formatted(r.body)+'</div>'+strip(r)+'</section>'+(editable?'<footer class="actions">'+btn('Изменить','reportEdit',r.id)+btn('Удалить','reportDelete',r.id,'danger')+'</footer>':'');
+ dialog.innerHTML='<header><span class="mono">'+esc(staffDocs[r.kind]||rtypes[r.kind])+(r.pinned?' · ЗАКРЕПЛЕНО':'')+'</span><button type="button" autofocus>Закрыть</button></header><section><h2 id="reportTitle">'+esc(r.title)+'</h2><p class="reportMeta">'+esc(r.author)+' · Обновлено '+esc(fmt(r.updated_at))+'</p><p class="reportMeta">Дата события · '+esc(r.event_date||'Не указана')+'</p><div class="plain">'+formatted(r.body)+'</div>'+strip(r)+'</section>'+(editable?'<footer class="actions">'+btn('Изменить','reportEdit',r.id)+btn('Удалить','reportDelete',r.id,'danger')+'</footer>':'');
  dialog.querySelector('header button').onclick=()=>dialog.close();
  dialog.onclose=()=>{dialog.remove();if(list.isConnected)list.scrollTop=scroll};
  document.body.append(dialog);if(dialog.querySelector('form'))showInput(dialog);else dialog.showModal();observeImages(dialog)
@@ -1899,7 +1975,7 @@ function dossierPanel(d){
  '<footer>Обновлено · '+esc(fmt(d.updated_at))+'</footer></div></section>'
 }
 
-async function openD(id){closeGallery();$('#reportView')?.close();const z=await api('dossiers/'+id);tagCatalog=await api('tags');detail=z;const d=z.dossier;$('#main').innerHTML=head(d.kind==='subject'?'Досье объекта':'Личное дело',d.kind==='staff'?'':'№ '+esc(d.id.slice(0,8).toUpperCase()),btn('Назад','back')+(archiveLevel()>=3?btn('Редактировать','edit',id,'primary'):'')+(archiveLevel()>=4?btn('Удалить','delete',id,'danger'):''))+'<div class="detail">'+dossierPanel(d)+'<section class="panel"><div class="sectionhead"><h2>Материалы дела</h2>'+(archiveLevel()>=3?btn('+ Добавить','reportNew',id,'primary'):'')+'</div>'+(!z.reports.length?empty('Материалов нет','Добавьте протокол допроса, рапорт, улику или заметку.'):reportCards(z.reports))+'</section></div>';observeImages($('#main'));}
+async function openD(id){closeGallery();$('#reportView')?.close();const z=await api('dossiers/'+id);tagCatalog=await api('tags');detail=z;const d=z.dossier;$('#main').innerHTML=head(d.kind==='subject'?'Досье объекта':'Личное дело',d.kind==='staff'?'':'№ '+esc(d.id.slice(0,8).toUpperCase()),btn('Назад','back')+(archiveLevel()>=3?btn('Редактировать','edit',id,'primary'):'')+(archiveLevel()>=4?btn('Удалить','delete',id,'danger'):''))+'<div class="detail">'+dossierPanel(d)+'<section class="panel"><div class="sectionhead"><h2>'+(d.kind==='staff'?'Прилагаемая документация':'Материалы дела')+'</h2>'+(archiveLevel()>=3?btn('+ Добавить','reportNew',id,'primary'):'')+'</div>'+(!z.reports.length?(d.kind==='staff'?empty('Документов нет','Добавьте медкарту, рапорт об инциденте или заметку.'):empty('Материалов нет','Добавьте протокол допроса, рапорт, улику или заметку.')):reportCards(z.reports))+'</section></div>';observeImages($('#main'));}
  const profileInfo=[['birthDate','Дата рождения','date'],['age','Возраст','number'],['rpId','ID'],['birthPlace','Место рождения'],['residence','Место проживания'],['phone','Номер телефона','tel'],['occupation','Профессия']];
 const archiveToday=()=>new Date().toISOString().slice(0,10);
 function yearsAt(birth,today=archiveToday()){
@@ -1939,7 +2015,9 @@ function subjectStatus(d){
  return field('Статус','status',d.status||'','select',options)
 }
 async function dossierForm(d={kind:tab,clearance:2}){const editor=archiveEditor.bind(null,d);const track=await editor(d.id?'Редактирование дела':'Новое дело',[field(d.kind==='subject'?'Имя, фамилия':'Имя / обозначение','name',d.name),...(d.kind==='subject'?classFields(d):[field('Код агента','agentCode',d.agentCode||''),field('Тип сотрудника','staffType',d.staffType||'','select',[['','Не указан'],['Человек','Человек'],['Теург','Теург']])]),...(d.kind==='subject'?profileInfo.map(([key,label,type])=>field(label,key,d.profile?.[key]??'',type)):[]),...(d.kind==='subject'?[]:[field('Категория / специализация','category',d.category)]),field('Позывной / второе имя','callsign',d.callsign),field(d.kind==='subject'?'Статус внутри секты/племени':'Звание / должность','rank',d.rank),d.kind==='subject'?subjectStatus(d):field('Статус','status',d.status||'Активен'),...(d.kind==='staff'?[]:[field('Дата последней встречи / задержания','last_caught',d.last_caught,'date')]),field('Минимальный допуск','clearance',d.clearance,'select',optionLevels(2)),field(d.kind==='subject'?'Приметы, отличительные черты':'Особые приметы','signs',d.signs,'textarea'),field('Описание и дополнительные сведения','description',d.description,'textarea')],async v=>{v.kind=d.kind;if(d.kind==='staff'){if(v.agentCode&&!/^[0-9a-fA-F]{16}$/.test(v.agentCode))throw Error('Проверьте код агента');v.agentCode=v.agentCode.toLowerCase();v.staffUnits=Object.keys(divisions).filter(k=>v['unit_'+k]==='on');for(const k of Object.keys(divisions))delete v['unit_'+k]}if(d.kind==='subject'){v.unifiedTraits=true;v.groupName=groupNames(d.groupName).find(g=>'g:'+groupKey(g)===v.groupChoice)||'';delete v.groupChoice;v.profile={};for(const [key] of profileInfo){v.profile[key]=v[key]||'';delete v[key]}}let r=await api('dossiers'+(d.id?'/'+d.id:''),d.id?'PUT':'POST',v);await openD(r.id)});if(d.kind==='subject'){wireBirth();wireGroup();$('#editor [name=signs]').maxLength=12000}else staffFields(d);track?.()}
- async function reportForm(d,r={}){await archiveEditor({...r,dossier_id:d.id},r.id?'Редактировать материал':'Новый материал',[field('Тип','kind',r.kind||'interrogation','select',Object.entries(rtypes)),field('Заголовок','title',r.title),field('Дата события','event_date',r.event_date,'date'),field('Закрепить вверху','pinned',r.pinned,'checkbox'),field('Содержимое','body',r.body,'textarea')],async v=>{v.dossier_id=d.id;await api('reports'+(r.id?'/'+r.id:''),r.id?'PUT':'POST',v);await openD(d.id)});}
+ async function reportForm(d,r={}){
+ const options=d.kind==='staff'?{...(r.id&&rtypes[r.kind]?{[r.kind]:rtypes[r.kind]}:{}),...staffDocs}:rtypes;
+ await archiveEditor({...r,dossier_id:d.id},r.id?'Редактировать материал':'Новый материал',[field('Тип','kind',r.kind||Object.keys(options)[0],'select',Object.entries(options)),field('Заголовок','title',r.title),field('Дата события','event_date',r.event_date,'date'),field('Закрепить вверху','pinned',r.pinned,'checkbox'),field('Содержимое','body',r.body,'textarea')],async v=>{v.dossier_id=d.id;await api('reports'+(r.id?'/'+r.id:''),r.id?'PUT':'POST',v);await openD(d.id)});}
  async function lessonForm(l={}){await photoForm({...l,kind:'lesson'},l.id?'Изменить материал':'Новый учебный материал',[field('Заголовок','title',l.title),field('Раздел','category',l.category||'Вводный курс'),field('Минимальный допуск','clearance',l.clearance||1,'select',optionLevels()),field('Текст лекции','body',l.body,'textarea')],async v=>{await api('lessons'+(l.id?'/'+l.id:''),l.id?'PUT':'POST',{...v,updated_at:l.updated_at});await render('lessons')});}
  async function openL(id){let l=await api('lessons/'+id);l.photos=l.photos||[];detail=l;$('#main').innerHTML=head(esc(l.title),esc(l.category),btn('Назад','back')+(archiveLevel()>=4?btn('Редактировать','lessonEdit',id,'primary')+btn('Удалить','lessonDelete',id,'danger'):''))+'<div class="panel lesson">'+badge(l.clearance)+'<div class="plain">'+lessonMedia(l)+'</div></div>'}
  document.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b)return;let a=b.dataset.act,id=b.dataset.id;if(b.dataset.nav){await render(b.dataset.nav);return;}try{switch(a){
