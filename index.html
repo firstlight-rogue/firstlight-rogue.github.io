@@ -1543,8 +1543,13 @@ let me,permission,tab='home',rows=[],detail=null;const labels={channels:'Кан�
 
 const service='https://firstlight-rp-test.densesouffle128.chatgpt.site';const relay='https://firstlight-relay.marikboev52.workers.dev';
 let preferUntil=0;
+try{
+ const until=Number(sessionStorage.getItem('flr.relayUntil'));
+ if(until>Date.now()&&until<=Date.now()+300000)preferUntil=until;
+}catch{}
 function selectRoute(base){
- preferUntil=base===relay?Date.now()+30000:0;
+ preferUntil=base===relay?Date.now()+300000:0;
+ try{sessionStorage.setItem('flr.relayUntil',String(preferUntil))}catch{}
 
  return base
 }
@@ -1574,7 +1579,11 @@ async function availableRoute(base){
 async function archiveFetch(path,options){
  const base=preferUntil>Date.now()?relay:service;
  const send=origin=>fetch(origin+'/api/'+path,options);
- if(options.method!=='GET')return send(await availableRoute(base));
+ if(options.method!=='GET'){
+ const chosen=await availableRoute(base);
+ if(path==='auth/login'||path==='auth/register')$('#accountError').textContent=chosen===relay?'Ожидаем ответ через резерв…':'Ожидаем ответ основного сервера…';
+ return send(chosen)
+ }
  const controller=new AbortController();
  const stop=()=>controller.abort();
  options.signal.addEventListener('abort',stop,{once:true});
@@ -1582,7 +1591,7 @@ async function archiveFetch(path,options){
  try{
  const r=await fetch(base+'/api/'+path,{...options,signal:controller.signal});
  if(path==='me'&&!options.headers['X-Team-Key']&&edgePage(r))throw Error('guest web page');
- if(r.ok&&path==='me'&&base===service)selectRoute(service);
+ if(r.ok&&path==='me')selectRoute(base);
  return r
  }catch(e){
  if(options.signal.aborted)throw e;
@@ -1630,7 +1639,8 @@ async function exchange(path,method,data){
 function gateError(message){
  if(formAuth.parentNode!==$('#entryBody')){boxAuth.close();$('#entryTabs button').click()}
  $('#shell').hidden=true;$('#gate').hidden=false;$('#diagnosis').hidden=false;$('#gateMessage').textContent=message;
- $('#clearSession').hidden=!access
+ $('#clearSession').hidden=!access;
+ if(/связ|соединен|сервер|маршрут|HTTP|время ожидания/i.test(message))$('#checkRoutes').click()
 }
 const api=async(path,method='GET',data)=>{
 busy++;
@@ -2180,7 +2190,7 @@ window.addEventListener('online',reconnect);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tab!=='channels'&&lostConnection)reconnect()});
 function reconnect(){
  if(document.hidden||starting||$('#accountSubmit').disabled)return;
- if(!$('#gate').hidden){if(!$('#diagnosis').hidden||lostConnection)start();return}
+ if(!$('#gate').hidden){if($('#accountSubmit').disabled)return;if(!$('#diagnosis').hidden||lostConnection)start();return}
  if(tab==='channels')checkChannel();else syncArchive()
 }
 async function submitAccount(action,payload){
@@ -2199,7 +2209,7 @@ formAuth.onsubmit=async e=>{
  }
  if(mode!=='login'&&[...password].length<5){err.textContent='Пароль должен содержать минимум 5 символов';return}
  if(mode!=='login'&&password!==$('#accountRepeat').value){err.textContent='Пароли не совпадают';return}
- $('#accountSubmit').disabled=true;err.textContent='Подождите…';
+ $('#accountSubmit').disabled=true;err.textContent='Проверяем связь с архивом…';
  try{const result=await submitAccount(mode,mode==='activate'?{code:$('#ownerCode').value.trim(),password}:{alias,password,...contact});if(!result.key)throw Error('Сервер не подтвердил вход.');storeKey(result.key);formAuth.reset();if(mode==='activate')alert('Вход владельца подключён. Ваш позывной для входа — '+result.alias+'. В дальнейшем нажимайте «Войти».');if(temporary){boxAuth.close();access=memoryKey;version=-1;await start();notice('Хранилище браузера отключено. После перезагрузки войдите заново.')}else location.reload()}
  catch(error){if(error.network&&!$('#gate').hidden){err.textContent='';gateError(error.message)}else err.textContent=error.message}finally{$('#accountSubmit').disabled=false}
 };
@@ -2226,14 +2236,15 @@ $('#checkRoutes').onclick=async function(){
  try{
  const [one,two]=await Promise.all([inspectRoute(service),inspectRoute(relay)]);
  out.textContent='Основной — '+one+'\nРезервный — '+two;
+ if(one!=='архив отвечает'&&two!=='архив отвечает')out.textContent+='\nОба пути недоступны. Повторный ввод пароля не поможет.';
  }finally{this.disabled=false}
 };
 async function init(){const epoch=authEpoch;try{
  const original=access;
  let result;
  try{result=await api('me')}catch(e){
- if(!e.network)throw e;
- await new Promise(resolve=>setTimeout(resolve,700));result=await api('me')}
+ if(!e.network||epoch!==authEpoch||e.beforeSend)throw e;
+ await new Promise(resolve=>setTimeout(resolve,700));if(epoch!==authEpoch)return;result=await api('me')}
  if(original!==access||epoch!==authEpoch)return;
  connected();permission=result;version=result.version;$('#diagnosis').hidden=true;$('#entryOwner').hidden=!result.canActivate;if(access&&permission.guest){storeKey('');access=''}me=permission.me;
  if(permission.guest||!me?.id){$('#shell').hidden=true;$('#gate').hidden=false;if(formAuth.parentNode!==$('#entryBody'))$('#entryTabs button').click();return}
