@@ -1541,7 +1541,52 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 let me,permission,tab='home',rows=[],detail=null;const labels={channels:'Каналы отделов',home:'Обзор',staff:'Личный состав',subject:'Архив объектов',lessons:'Учебный центр',logs:'Журнал действий',members:'Допуски и персонал'};const staffDocs={medical:'Медкарта и биометрия',incident:'Рапорты об инцидентах',memo:'Заметки'};const rtypes={interrogation:'Протокол допроса',note:'Заметка',evidence:'Улика',report:'Рапорт'};
  
 
-const service='https://firstlight-rp-test.densesouffle128.chatgpt.site';const keyName='flr.team.v1';
+const service='https://firstlight-rp-test.densesouffle128.chatgpt.site';const relay='https://firstlight-relay.marikboev52.workers.dev';
+let preferUntil=0;
+function selectRoute(base){
+ preferUntil=base===relay?Date.now()+30000:0;
+ const a=document.getElementById('probe');if(a)a.href=base+'/health';
+ return base
+}
+async function guestProbe(base){
+ const c=new AbortController(),t=setTimeout(()=>c.abort(),4500);
+ try{
+ const r=await fetch(base+'/api/me',{method:'GET',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',redirect:'error',signal:c.signal});
+ if(!r.ok)throw Object.assign(Error('Проверка доступа отклонена (HTTP '+r.status+').'),{known:true,status:r.status});
+ const guest=await r.json();
+ if(guest?.guest!==true||!guest.me)throw Error('invalid probe');
+ return selectRoute(base)
+ }finally{clearTimeout(t)}
+}
+async function availableRoute(base){
+ try{return await guestProbe(base)}catch(e){if(e.known)throw e}
+ const other=base===service?relay:service;
+ try{return await guestProbe(other)}catch(e){
+ if(e.known)throw e;
+ throw Object.assign(Error('Оба маршрута недоступны. Запрос не отправлен. Проверьте соединение.'),{known:true,network:true,beforeSend:true})
+ }
+}
+async function archiveFetch(path,options){
+ const base=preferUntil>Date.now()?relay:service;
+ const send=origin=>fetch(origin+'/api/'+path,options);
+ if(options.method!=='GET')return send(await availableRoute(base));
+ const controller=new AbortController();
+ const stop=()=>controller.abort();
+ options.signal.addEventListener('abort',stop,{once:true});
+ const timer=setTimeout(stop,path==='me'?4000:18000);
+ try{
+ const r=await fetch(base+'/api/'+path,{...options,signal:controller.signal});
+ if(r.ok&&path==='me'&&base===service)selectRoute(service);
+ return r
+ }catch(e){
+ if(options.signal.aborted)throw e;
+ const other=base===service?relay:service;
+ await guestProbe(other);
+ return send(other)
+ }finally{clearTimeout(timer);options.signal.removeEventListener('abort',stop)}
+}
+
+const keyName='flr.team.v1';
 let memoryKey='',temporary=false;
 function readKey(){try{return sessionStorage.getItem(keyName)||''}catch{temporary=true;return memoryKey}}
 function storeKey(value){
@@ -1560,12 +1605,12 @@ async function exchange(path,method,data){
  multipart=new FormData();multipart.append('data',JSON.stringify({...fields,retain:clips.filter(x=>typeof x==='number')}));
  for(const f of clips)if(typeof f!=='number')multipart.append('clip',f,'clip')
  }}
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),multipart||path.includes('&video=')?180000:method==='GET'?10000:45000);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),multipart||path.includes('&video=')?180000:method==='GET'?19000:55000);
  try{
  const headers={};
  if(access&&!['auth/login','auth/register'].includes(path))headers['X-Team-Key']=access;
  if(method!=='GET'){if(!multipart)headers['Content-Type']='application/json';headers['X-Version']=String(version)}
- const r=await fetch(service+'/api/'+path,{credentials:'omit',redirect:'error',method,headers,cache:'no-store',signal:controller.signal,body:multipart||JSON.stringify(data)});
+ const r=await archiveFetch(path,{credentials:'omit',redirect:'error',method,headers,cache:'no-store',signal:controller.signal,body:multipart||JSON.stringify(data)});
  if(r.ok&&path.includes('&video=')&&/^video\/(mp4|webm)/.test(r.headers.get('content-type')||''))return {r,j:await r.blob()};
  const raw=await r.text();
  let j;try{j=JSON.parse(raw)}catch{throw Object.assign(Error('Сервер вернул неожиданный ответ (HTTP '+r.status+'). Проверьте доступ к серверу.'),{known:true})}
@@ -2135,21 +2180,8 @@ function reconnect(){
 async function submitAccount(action,payload){
  try{return await api('auth/'+action,'POST',payload)}
  catch(e){
- if(!['register','login'].includes(action)||!(e.network||e.known||e.status>=500))throw e;
- const registering=action==='register';
- $('#accountError').textContent='Проверяем связь с архивом…';
- await new Promise(resolve=>setTimeout(resolve,900));
- const fail=msg=>Object.assign(Error(msg+(registering?' Регистрация не подтверждена. Перед повтором попробуйте войти.':'')),{network:true});
- try{await api('me')}catch(probe){if(probe.network)lostConnection=true;
- if(probe.status===423)throw probe;
- throw fail((navigator.onLine===false?'Нет подключения к сети.':probe.known||probe.status?probe.message:'Сервер архива недоступен из этого браузера. Проверка API не прошла.')+' Данные остались в форме.')
- }
- $('#accountError').textContent=registering?'Проверяем, создан ли аккаунт…':'Повторяем вход…';
- try{return await api('auth/login','POST',{alias:payload.alias,password:payload.password})}
- catch(second){
- if(second.status===423||second.status===429||(!registering&&second.status&&second.status<500))throw second;
- throw fail(second.network||second.known||second.status>=500?'Сервер отвечает, но запрос входа не завершён. Проверьте доступ к API.':'Вход не подтверждён. Проверьте позывной и пароль.')
- }
+ if(e.beforeSend||e.status&&e.status<500||!(e.network||e.known||e.status>=500))throw e;
+ throw Object.assign(Error((action==='register'?'Ответ о регистрации потерян. Попробуйте войти, прежде чем регистрироваться снова.':'Не удалось подтвердить вход. Проверьте связь и повторите попытку.')+' Данные остались в форме.'),{network:true})
  }
 }
 formAuth.onsubmit=async e=>{
