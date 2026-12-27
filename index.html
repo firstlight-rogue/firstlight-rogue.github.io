@@ -1591,13 +1591,13 @@ const archiveLevel=()=>me.owner?5:me.clearance;const role=n=>n?'О'+n:'ОЖИД�
  function nav(){let links=['home',...(visibleUnits().length?['channels']:[]),...(archiveLevel()>=2?['staff','subject']:[]),...(archiveLevel()>=1?['lessons']:[]),...(permission.canLogs?['logs']:[]),...(permission.canManage?['members']:[])];$('#nav').innerHTML=links.map(k=>'<button data-nav="'+k+'" class="'+(tab===k?'active':'')+'"><span>'+({channels:'◫',home:'⌂',staff:'☷',subject:'◈',lessons:'▤',logs:'≡',members:'⚙'}[k])+'</span>'+labels[k]+'</button>').join('');$('#identity').innerHTML=(me.clearance?badge(me.clearance):'<span class="tag">Ожидание</span>')+'<strong>Агент '+esc(me.alias)+'</strong>';}
  function head(title,subtitle,actions=''){return '<div class="headline"><div><h1>'+title+'</h1>'+(subtitle?'<p>'+subtitle+'</p>':'')+'</div>'+(actions?'<div class="actions">'+actions+'</div>':'')+'</div>'}
  function field(label,name,value='',type='text',opts){return {label,name,value,type,opts}};const optionLevels=(min=1)=>Array.from({length:Math.max(0,archiveLevel()-min+1)},(_,i)=>[String(i+min),'О'+(i+min)]);
- const themePresets={classic:['Исходная',[7,14,32]],light:['Светлая',[238,243,249]],blue:['Blue 90',[1,38,58]],gray:['Серая',[48,51,56]],custom:['Своя',[26,53,78]]};
+ const themePresets={light:['Светлая',[238,243,249]],blue:['Темная',[1,38,58]],gray:['Серая',[48,51,56]],custom:['Своя',[26,53,78]]};
 const prefKey='firstlight.appearance.1';
-let savedTheme={mode:'classic',rgb:[26,53,78]};
+let savedTheme={mode:'blue',rgb:[26,53,78]};
 try{const p=JSON.parse(localStorage.getItem(prefKey));if(p&&Object.hasOwn(themePresets,p.mode)&&Array.isArray(p.rgb)&&p.rgb.length===3&&p.rgb.every(n=>Number.isInteger(n)&&n>=0&&n<=255))savedTheme=p}catch{}
 function paintTheme(p){
  const el=document.documentElement;
- if(p.mode==='classic'){delete el.dataset.tone;return}
+
  const rgb=p.mode==='custom'?p.rgb:themePresets[p.mode][1];
  const [r,g,b]=rgb.map(n=>n<11?n/3294.6:((n/255+.055)/1.055)**2.4);
  const light=.2126*r+.7152*g+.0722*b>.18;
