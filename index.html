@@ -841,7 +841,7 @@ html[data-tone] #shell .miniAgent:not(.objectMini) .miniWho>span{
 .inkPicker button:hover,.inkPicker button:focus-visible{outline:2px solid currentColor}
 .inkMark{display:inline-block;font-weight:700;line-height:1.1;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#ff9198,#ffda70,#66e4e6,#c4a6ff) 1}
 html body .richInk,html body .richInk :is(strong,em,u,s,a){color:var(--ink)!important}
-[data-ink=red]{--ink:#ff9198}html[data-tone=light] [data-ink=red]{--ink:#a51e39}[data-ink=orange]{--ink:#ffb277}html[data-tone=light] [data-ink=orange]{--ink:#943e00}[data-ink=gold]{--ink:#ffda70}html[data-tone=light] [data-ink=gold]{--ink:#775600}[data-ink=green]{--ink:#7ce6ab}html[data-tone=light] [data-ink=green]{--ink:#006638}[data-ink=cyan]{--ink:#66e4e6}html[data-tone=light] [data-ink=cyan]{--ink:#006773}[data-ink=blue]{--ink:#8ec5ff}html[data-tone=light] [data-ink=blue]{--ink:#1255ad}[data-ink=violet]{--ink:#c4a6ff}html[data-tone=light] [data-ink=violet]{--ink:#6733b2}[data-ink=pink]{--ink:#ffa4da}html[data-tone=light] [data-ink=pink]{--ink:#a3196d}</style></head><body><div class="gate panel" id="gate"><span class="heroMark" aria-hidden="true"></span><h1>Защищённый терминал</h1><div id="entryTabs" role="group" aria-label="Доступ к архиву"><button type="button" data-account="login">Вход</button><button type="button" data-account="register">Регистрация</button></div><div id="entryBody"></div><button id="entryOwner" data-account="activate" hidden>Привязать владельца</button><div id="diagnosis" hidden><p id="gateMessage" role="alert"></p><div class="actions"><button id="recheck">Повторить подключение</button><button id="clearSession" hidden>Забыть сеанс в этой вкладке</button></div><p><button type="button" id="checkRoutes">Проверить оба подключения</button></p><div id="routeReport" role="status" style="white-space:pre-line;overflow-wrap:anywhere"></div></div></div><div id="shell" class="shell" hidden><aside><div class="brand"><div class="mark" aria-hidden="true"></div><div><strong>First Light</strong><small>База данных</small></div></div><nav id="nav"></nav></aside><div class="workspace"><header class="agentBar"><div id="identity"></div><button class="gear" type="button" aria-label="Настройки профиля" title="Настройки" data-act="profile"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.2 2.8 3-1.3 2.3.8 2 2.3.6v3.7l-2.6.6-1 2 1.1 2.2-2.8 2.8-2.3-1.3-2 .8-.6 2.5H10l-.6-2.5-2-.9-2.3 1.3-2.8-2.9 1.3-2.3-.8-2L.5 15v-3.7l2.6-.6 1-2L3 6.5l2.8-2.8 2.3 1.4 1.4-.7Z" transform="translate(1 0) scale(.9 .86)"/><circle cx="12" cy="12" r="3.5"/></svg></button></header><main class="main" id="main"></main></div></div><dialog id="dialog"><div class="sectionhead"><h2 id="modalTitle"></h2><button data-act="cancel">×</button></div><form id="editor"><div class="formfields" id="formFields"></div><div class="actions" id="editorActions"><button class="primary" id="save" form="editor" type="submit">Сохранить</button></div></form><div class="actions" id="profileActions" hidden><button data-act="refresh">Обновить</button><button id="leave">Выйти</button><button id="ownerLogin" data-account="activate" hidden>Привязать владельца</button></div></dialog><div id="notice" role="status" hidden></div><dialog id="accountBox" style="max-width:460px"><form id="accountForm"><h2 id="accountTitle"></h2><p id="accountHint"></p>
+[data-ink=red]{--ink:#ff9198}html[data-tone=light] [data-ink=red]{--ink:#a51e39}[data-ink=orange]{--ink:#ffb277}html[data-tone=light] [data-ink=orange]{--ink:#943e00}[data-ink=gold]{--ink:#ffda70}html[data-tone=light] [data-ink=gold]{--ink:#775600}[data-ink=green]{--ink:#7ce6ab}html[data-tone=light] [data-ink=green]{--ink:#006638}[data-ink=cyan]{--ink:#66e4e6}html[data-tone=light] [data-ink=cyan]{--ink:#006773}[data-ink=blue]{--ink:#8ec5ff}html[data-tone=light] [data-ink=blue]{--ink:#1255ad}[data-ink=violet]{--ink:#c4a6ff}html[data-tone=light] [data-ink=violet]{--ink:#6733b2}[data-ink=pink]{--ink:#ffa4da}html[data-tone=light] [data-ink=pink]{--ink:#a3196d}</style></head><body><div class="gate panel" id="gate"><span class="heroMark" aria-hidden="true"></span><h1>Защищённый терминал</h1><div id="entryTabs" role="group" aria-label="Доступ к архиву"><button type="button" data-account="login">Вход</button><button type="button" data-account="register">Регистрация</button></div><div id="entryBody"></div><button id="entryOwner" data-account="activate" hidden>Привязать владельца</button><div id="diagnosis" hidden><p id="gateMessage" role="alert"></p><div class="actions"><button id="recheck">Повторить подключение</button><button id="clearSession" hidden>Забыть сеанс в этой вкладке</button></div><p><button type="button" id="checkRoutes">Проверить сервер</button></p><div id="routeReport" role="status" style="white-space:pre-line;overflow-wrap:anywhere"></div></div></div><div id="shell" class="shell" hidden><aside><div class="brand"><div class="mark" aria-hidden="true"></div><div><strong>First Light</strong><small>База данных</small></div></div><nav id="nav"></nav></aside><div class="workspace"><header class="agentBar"><div id="identity"></div><button class="gear" type="button" aria-label="Настройки профиля" title="Настройки" data-act="profile"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.2 2.8 3-1.3 2.3.8 2 2.3.6v3.7l-2.6.6-1 2 1.1 2.2-2.8 2.8-2.3-1.3-2 .8-.6 2.5H10l-.6-2.5-2-.9-2.3 1.3-2.8-2.9 1.3-2.3-.8-2L.5 15v-3.7l2.6-.6 1-2L3 6.5l2.8-2.8 2.3 1.4 1.4-.7Z" transform="translate(1 0) scale(.9 .86)"/><circle cx="12" cy="12" r="3.5"/></svg></button></header><main class="main" id="main"></main></div></div><dialog id="dialog"><div class="sectionhead"><h2 id="modalTitle"></h2><button data-act="cancel">×</button></div><form id="editor"><div class="formfields" id="formFields"></div><div class="actions" id="editorActions"><button class="primary" id="save" form="editor" type="submit">Сохранить</button></div></form><div class="actions" id="profileActions" hidden><button data-act="refresh">Обновить</button><button id="leave">Выйти</button><button id="ownerLogin" data-account="activate" hidden>Привязать владельца</button></div></dialog><div id="notice" role="status" hidden></div><dialog id="accountBox" style="max-width:460px"><form id="accountForm"><h2 id="accountTitle"></h2><p id="accountHint"></p>
 <label class="field" id="codeField" hidden>Одноразовый код<input id="ownerCode" type="password" maxlength="64" autocomplete="off" spellcheck="false"></label><label class="field" id="aliasField">Позывной<input id="accountAlias" autocomplete="username" required maxlength="60"></label>
 <label class="field" id="requestField" hidden>Запрашиваемый допуск<select id="requestedLevel" disabled required><option value="">Выберите уровень</option><option value="1">О1</option><option value="2">О2</option><option value="3">О3</option><option value="4">О4</option><option value="5">О5</option></select></label><label class="field" id="discordField" hidden>Имя пользователя Discord (обязательно)<input id="accountDiscord" placeholder="chizzi." autocapitalize="none" autocomplete="off" spellcheck="false" disabled><small class="discordHint">Пример: chizzi. Введите своё имя. Контакт виден вам, владельцу и администраторам.</small></label>
 <label class="field" style="margin-top:14px">Пароль<input id="accountPass" type="password" autocomplete="current-password" maxlength="256" required></label>
@@ -1745,7 +1745,7 @@ window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
 let me,permission,tab='home',rows=[],detail=null;const labels={channels:'Каналы отделов',home:'Обзор',staff:'Личный состав',subject:'Архив объектов',lessons:'Учебный центр',logs:'Журнал действий',members:'Допуски и персонал'};const staffDocs={medical:'Медкарта и биометрия',incident:'Рапорты об инцидентах',memo:'Заметки'};const rtypes={interrogation:'Протокол допроса',note:'Заметка',evidence:'Улика',report:'Рапорт'};
  
 
-const service='https://firstlight-rp-test.densesouffle128.chatgpt.site';const relay='https://firstlight-relay.marikboev52.workers.dev';
+const service='https://80.242.61.220';const relay=service;
 let preferUntil=0;
 try{
  const until=Number(sessionStorage.getItem('flr.relayUntil'));
@@ -1772,20 +1772,13 @@ async function guestProbe(base){
  return selectRoute(base)
  }finally{clearTimeout(t)}
 }
-async function availableRoute(base){
- try{return await guestProbe(base)}catch(e){if(e.known)throw e}
- const other=base===service?relay:service;
- try{return await guestProbe(other)}catch(e){
- if(e.known)throw e;
- throw Object.assign(Error('Оба маршрута недоступны. Запрос не отправлен. Проверьте соединение.'),{known:true,network:true,beforeSend:true})
- }
-}
+async function availableRoute(base){return guestProbe(base)}
 async function archiveFetch(path,options){
  const base=preferUntil>Date.now()?relay:service;
  const send=origin=>fetch(origin+'/api/'+path,options);
  if(options.method!=='GET'){
  const chosen=await availableRoute(base);
- if(path==='auth/login'||path==='auth/register')$('#accountError').textContent=chosen===relay?'Ожидаем ответ через резерв…':'Ожидаем ответ основного сервера…';
+ if(path==='auth/login'||path==='auth/register')$('#accountError').textContent='Ожидаем ответ сервера…';
  return send(chosen)
  }
  const controller=new AbortController();
@@ -1799,9 +1792,7 @@ async function archiveFetch(path,options){
  return r
  }catch(e){
  if(options.signal.aborted)throw e;
- const other=base===service?relay:service;
- await guestProbe(other);
- return send(other)
+ throw e
  }finally{clearTimeout(timer);options.signal.removeEventListener('abort',stop)}
 }
 
@@ -2426,8 +2417,8 @@ async function lessonForm(l={}){await photoForm({...l,kind:'lesson'},l.id?'Из�
  form('Видимость · '+name,trainingField({admin_only:hidden}),async v=>{
  if(hidden&&!v.adminOnly&&!confirm('Открыть группу? Все лекции без собственной отметки станут доступны по уровню допуска.'))throw Error('Изменение отменено');
  await api('lessons/groups','PATCH',{name,adminOnly:v.adminOnly});await render('lessons')});break}
- case 'courseDelete':if(course&&confirm('Удалить пустую группу «'+course+'»?')){await api('lessons/groups','DELETE',{name:course});course=null;await render('lessons')}break;case 'courseNew':newCourse();break;case 'courseSelect':course=id==='all'?null:id.slice(1);drawCourses();break;case 'lessonNew':await lessonForm();break;case 'lessonOpen':await openL(id);break;case 'lessonEdit':await lessonForm(detail);break;case 'lessonDelete':if(confirm('Удалить лекцию?')){await api('lessons/'+id,'DELETE');await render('lessons')}break;case 'invite':form('Пригласить участника',[field('Позывной','alias',''),field('Допуск','clearance',1,'select',optionLevels(1))],async v=>{let result=await api('invite','POST',v);prompt('Скопируйте личную ссылку и передайте только этому участнику. Она показывается один раз.',"https://firstlight-rogue.github.io/#join="+result.key);await render('members')});break;case 'lift':if(confirm('Снять запрет для этой сети?')){await api('networks/'+id,'DELETE',{});await render('members')}break;
-case 'unblock':{let r=rows.find(x=>x.id===id);if(confirm('Разблокировать '+r.alias+'? Если был запрет IP, его нужно снять отдельно.')){let result=await api('members/'+id,'POST',{action:'unblock',confirm:r.alias});if(result.key)prompt('Старая ссылка отозвана. Передайте новую ссылку участнику:','https://firstlight-rogue.github.io/#join='+result.key);await render('members')}break}
+ case 'courseDelete':if(course&&confirm('Удалить пустую группу «'+course+'»?')){await api('lessons/groups','DELETE',{name:course});course=null;await render('lessons')}break;case 'courseNew':newCourse();break;case 'courseSelect':course=id==='all'?null:id.slice(1);drawCourses();break;case 'lessonNew':await lessonForm();break;case 'lessonOpen':await openL(id);break;case 'lessonEdit':await lessonForm(detail);break;case 'lessonDelete':if(confirm('Удалить лекцию?')){await api('lessons/'+id,'DELETE');await render('lessons')}break;case 'invite':form('Пригласить участника',[field('Позывной','alias',''),field('Допуск','clearance',1,'select',optionLevels(1))],async v=>{let result=await api('invite','POST',v);prompt('Скопируйте личную ссылку и передайте только этому участнику. Она показывается один раз.',"https://80.242.61.220/#join="+result.key);await render('members')});break;case 'lift':if(confirm('Снять запрет для этой сети?')){await api('networks/'+id,'DELETE',{});await render('members')}break;
+case 'unblock':{let r=rows.find(x=>x.id===id);if(confirm('Разблокировать '+r.alias+'? Если был запрет IP, его нужно снять отдельно.')){let result=await api('members/'+id,'POST',{action:'unblock',confirm:r.alias});if(result.key)prompt('Старая ссылка отозвана. Передайте новую ссылку участнику:','https://80.242.61.220/#join='+result.key);await render('members')}break}
 case 'block':case 'memberDelete':{const r=rows.find(x=>x.id===id);if(!r||r.owner)break;const del=a==='memberDelete';form((del?'Удалить ':'Заблокировать ')+r.alias+'?',[
  field('Сессии и приглашения будут отозваны. '+(del?'Позывной освободится. Материалы останутся. ':'Допуск сохранится до разблокировки. ')+'Введите позывной для подтверждения','confirm',''),
  ...(r.canNetwork?[field('Также заблокировать последний IP. Это может закрыть доступ другим людям в той же сети.','network',false,'checkbox')]:[])],async v=>{
@@ -2435,7 +2426,7 @@ case 'block':case 'memberDelete':{const r=rows.find(x=>x.id===id);if(!r||r.owner
  if(v.network&&!confirm('Запретить вход и регистрацию для всего IP, включая других пользователей сети?'))throw Error('Отменено');
  await api('members/'+id,del?'DELETE':'POST',{...v,action:'block'});await render('members')});
  if(me.owner&&!r.canNetwork)$('#formFields').insertAdjacentHTML('beforeend','<p class="field wide">Запрет IP недоступен. Нет свежего подтверждённого адреса, адрес общий или уже запрещён.</p>');break}
-case 'reissue':{const r=rows.find(x=>x.id===id);if(confirm('Заменить приглашение для '+r.alias+'? Старая ссылка перестанет действовать.')){const z=await api('members/'+id,'POST',{action:'reissue',confirm:r.alias});prompt('Передайте личную ссылку только участнику','https://firstlight-rogue.github.io/#join='+z.key)}break}case 'grantLevel':{
+case 'reissue':{const r=rows.find(x=>x.id===id);if(confirm('Заменить приглашение для '+r.alias+'? Старая ссылка перестанет действовать.')){const z=await api('members/'+id,'POST',{action:'reissue',confirm:r.alias});prompt('Передайте личную ссылку только участнику','https://80.242.61.220/#join='+z.key)}break}case 'grantLevel':{
  const player=rows.find(x=>x.id===id);
  if(!player||tab!=='members'||me.clearance!==5||permission.canManage)break;
  form('Допуск · '+player.alias+(player.requestedLevel?' · Заявка на О'+Number(player.requestedLevel):''),[field('Уровень допуска','clearance',player.clearance||(player.requestedLevel<=4&&player.requestedLevel)||1,'select',[['fta','FTA'],...[1,2,3,4].map(n=>[String(n),'О'+n])])],async v=>{await api('members/'+id,'PATCH',{clearance:v.clearance});await render('members')});break}
@@ -2538,9 +2529,7 @@ $('#checkRoutes').onclick=async function(){
  this.disabled=true;
  const out=$('#routeReport');out.textContent='Проверяем связь без входа…';
  try{
- const [one,two]=await Promise.all([inspectRoute(service),inspectRoute(relay)]);
- out.textContent='Основной — '+one+'\nРезервный — '+two;
- if(one!=='архив отвечает'&&two!=='архив отвечает')out.textContent+='\nОба пути недоступны. Повторный ввод пароля не поможет.';
+ out.textContent='Сервер — '+await inspectRoute(service);
  }finally{this.disabled=false}
 };
 async function init(){const epoch=authEpoch;try{
@@ -2566,5 +2555,6 @@ if(detail?.dossier)await openD(detail.dossier.id);else if(detail?.id)await openL
 if(q&&document.querySelector('#search')){$('#search').value=q;$('#search').dispatchEvent(new Event('input'))}
 }catch(e){if(e.network||e.known||e.status>=500)connectionLost()}}
 })();</script></body></html>
+
 
 
