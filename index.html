@@ -2050,7 +2050,7 @@ function showRegistry(t){
  function matches(control,value){return !control.value||(control.value==='none'?!value:control.value==='v:'+groupKey(value))}
  function filter(){
  const term=q.value.trim().toLowerCase();
- const found=rows.filter(d=>(!subject||matches(group,d.groupName)&&matches(type,d.creature))&&[d.name,d.callsign,subject?'':d.category,d.status,d.groupName,d.creature,d.staffType,subject?'':staffNames(d).join(' ')].join(' ').toLowerCase().includes(term));
+ const found=rows.filter(d=>(!subject||matches(group,d.groupName)&&matches(type,d.creature))&&[d.name,d.callsign,subject?'':staffDirection(d),d.status,d.groupName,d.creature,d.staffType,subject?'':staffNames(d).join(' ')].join(' ').toLowerCase().includes(term));
  list.innerHTML=found.length?(subject?grouped(found):found.map(miniProfile).join('')):empty('Дела не найдены',subject?'Измените запрос или выберите «Все группы» и «Все типы».':'Создайте первое дело или измените поиск.');
  observeImages(list);$('#count').textContent=subject?found.length+' из '+rows.length:found.length+' записей';
  if(subject){catalog.query=q.value;catalog.group=group.value;catalog.type=type.value}
@@ -2073,6 +2073,15 @@ function showRegistry(t){
  filter();if(subject)list.scrollTop=catalog.position
 }
 
+const directions={
+ alpha:'Агент внешней группы разведки "Альфа"',
+ vector:'Оперативник ударной группы "Вектор"',
+ horizon:'Сотрудник команды разработок "Горизонт"'
+};
+function staffDirection(d){
+ const ids=JSON.parse(d.staffUnits||'[]');
+ return Object.keys(directions).filter(k=>ids.includes(k)).map(k=>directions[k]).join(' · ')
+}
 function staffNames(d){
  const ids=JSON.parse(d.staffUnits||'[]');
  return Object.keys(divisions).filter(k=>ids.includes(k)).map(k=>divisions[k][0])
@@ -2088,7 +2097,7 @@ function miniTagRow(tags){
 function miniProfile(d){
  const tags=tagCatalog.filter(t=>tagIds(d.tagIds).includes(t.id));
  const info=[d.staffType,...staffNames(d)].filter(Boolean).join(' · ');
- const rank=d.rank||d.category||'';
+ const rank=d.rank||'';
  const tip=[d.name,d.callsign,rank,info,...tags.map(t=>t.label),d.status].filter(Boolean).join(' · ');
  return '<button class="record miniAgent" data-act="open" data-id="'+esc(d.id)+'" title="'+esc(tip)+'">'+
  '<span class="miniTop">'+avatarTile(d)+'<span class="miniWho"><strong>'+esc(d.name)+'</strong>'+(d.callsign&&d.callsign!==d.name?'<span>'+esc(d.callsign)+'</span>':'')+'</span></span>'+
@@ -2120,7 +2129,20 @@ function staffFields(d){
  const wrap=document.createElement('fieldset');wrap.className='staffUnits';
  const ids=JSON.parse(d.staffUnits||'[]');
  wrap.innerHTML='<legend>Отделы сотрудника</legend><div>'+Object.entries(divisions).filter(([k])=>k!=='canid'||me.owner||me.admin||myUnits().includes(k)).map(([k,[name]])=>'<label><input type="checkbox" name="unit_'+k+'" '+(ids.includes(k)?'checked':'')+'>'+name+'</label>').join('')+'</div><small>Можно выбрать несколько отделов. Это сведения досье. Доступ к каналам назначается отдельно в разделе «Допуски и персонал».</small>';
- type.parentElement.after(wrap)
+ type.parentElement.after(wrap);
+ const line=document.createElement('div');
+ line.style.gridColumn='1/-1';
+ line.innerHTML='<span>Направление</span><output aria-label="Направление" style="display:grid;gap:6px;margin-top:7px;line-height:1.45"></output>';
+ wrap.after(line);
+ const out=line.querySelector('output');
+ function updateDirection(){
+  const titles=Object.keys(directions).filter(k=>wrap.querySelector('[name="unit_'+k+'"]')?.checked).map(k=>directions[k]);
+  out.replaceChildren();
+  for(const title of titles.length?titles:['Не указано']){
+   const row=document.createElement('span');row.textContent=title;out.append(row)
+  }
+ }
+ wrap.addEventListener('change',updateDirection);updateDirection()
 }
 
 function card(d){
@@ -2141,7 +2163,7 @@ function card(d){
  async function render(t){closeGallery();if(tab==='channels'){if(aboutDraft&&!confirm('Выйти без сохранения описания?'))return;wipeChannel()}tab=t;resumeChannel();detail=null;nav();const w=$('#main');w.innerHTML=head(labels[t], 'Загрузка…');try{
  if(t==='channels')return showChannel(visibleUnits()[0]);
  if(t==='home'){w.innerHTML=head('Оперативный терминал','')+'<section class="hero"><div class="heroMark" aria-hidden="true"></div><div><h2>Добро пожаловать, '+esc(me.alias)+'</h2><p><strong>Первый Свет (FIRSTLIGHT)</strong> — секретная правительственная программа США, занимающаяся выявлением, расследованием и устранением сверхъестественной угрозы, скрывая её существование от широкой общественности.</p></div></section>'+accountButtons()+(visibleUnits().length?'<section class="panel unitTabs"><h2>Каналы отделов</h2><div class="actions">'+visibleUnits().map(k=>btn(unitName(k),'switchUnit',k)).join('')+'</div></section>':'')+(!me.id?'':me.clearance===0&&!permission.canManage&&!visibleUnits().length?empty('Доступ ожидает подтверждения','Владелец или администратор назначит вам допуск.'):'<div class="cards">'+['staff','subject','lessons','logs','members'].filter(k=>k==='logs'?permission.canLogs:k==='members'?(permission.canManage||me.clearance===5):k==='lessons'?archiveLevel()>=1:archiveLevel()>=2).map(k=>'<button class="module" data-nav="'+k+'"><span class="moduleIcon">'+sectionIcon(k)+'</span><h3>'+labels[k]+'</h3><p>'+({staff:'Личные дела и сведения об оперативниках',subject:'Аномальные существа и лица интереса',lessons:'Лекции, регламенты и инструкции',logs:'История архива',members:permission.canManage?'Назначение допусков и администраторов':'Назначение допусков О1–О4'}[k])+'</p><small>ОТКРЫТЬ РАЗДЕЛ</small></button>').join('')+'</div>');return;}
- if(t==='staff'||t==='subject'){[rows,tagCatalog,savedOptions]=await Promise.all([api('dossiers?kind='+t),api('tags'),t==='subject'&&archiveLevel()>=3?api('options'):[]]);w.innerHTML=head(labels[t],t==='staff'?'Реестр сотрудников и оперативников':'Досье на аномальные существа и лица интереса',(canCreateTag()?btn('Теги','tagManager'):'')+(archiveLevel()>=3?btn('+ Новое дело','new','','primary'):''))+'<div class="search"><input id="filter" placeholder="'+(t==='subject'?'Поиск по имени или позывному…':'Поиск по имени, позывному, категории…')+'">'+(t==='subject'?filters():'')+'<span id="count"></span></div><div class="records" id="list" tabindex="0" role="region" aria-label="Карточки реестра"></div>';showRegistry(t);return;}
+ if(t==='staff'||t==='subject'){[rows,tagCatalog,savedOptions]=await Promise.all([api('dossiers?kind='+t),api('tags'),t==='subject'&&archiveLevel()>=3?api('options'):[]]);w.innerHTML=head(labels[t],t==='staff'?'Реестр сотрудников и оперативников':'Досье на аномальные существа и лица интереса',(canCreateTag()?btn('Теги','tagManager'):'')+(archiveLevel()>=3?btn('+ Новое дело','new','','primary'):''))+'<div class="search"><input id="filter" placeholder="'+(t==='subject'?'Поиск по имени или позывному…':'Поиск по имени, позывному, направлению…')+'">'+(t==='subject'?filters():'')+'<span id="count"></span></div><div class="records" id="list" tabindex="0" role="region" aria-label="Карточки реестра"></div>';showRegistry(t);return;}
  if(t==='lessons'){
  const catalog=await api('lessons?catalog=1');if(tab!==t)return;
  rows=catalog.items;privateCourses=catalog.privateGroups||[];
@@ -2174,7 +2196,7 @@ function openReport(id){
 function dossierPanel(d){
  const subject=d.kind==='subject',photos=Number(d.photoCount)||0;
  const fields=[
- ...(subject?[['Группа',d.groupName],['Тип существа',d.creature],...subjectFacts(d)]:[['Код агента',d.agentCode],['Тип сотрудника',d.staffType],['Отделы',staffNames(d).join(' · ')],['Категория',d.category]]),
+ ...(subject?[['Группа',d.groupName],['Тип существа',d.creature],...subjectFacts(d)]:[['Код агента',d.agentCode],['Тип сотрудника',d.staffType],['Отделы',staffNames(d).join(' · ')],['Направление',staffDirection(d)]]),
  [subject?'Статус внутри секты/племени':'Уровень допуска',d.rank||'Ожидает допуска'],
  ...(subject?[['Последнее задержание / встреча',d.last_caught]]:[])
  ];
@@ -2242,7 +2264,7 @@ function staffRankField(d){
  if(old&&!known)return field('Уровень допуска','rank',old,'select',[[old,'Сохранить прежнее значение'],...levels]);
  return field('Уровень допуска','rank',normal,'select',[['','Ожидает допуска'],...levels])
 }
-async function dossierForm(d={kind:tab,clearance:2}){const editor=archiveEditor.bind(null,d);const track=await editor(d.id?'Редактирование дела':'Новое дело',[field(d.kind==='subject'?'Имя, фамилия':'Имя / обозначение','name',d.name),...(d.kind==='subject'?classFields(d):[field('Код агента','agentCode',d.agentCode||''),field('Тип сотрудника','staffType',d.staffType||'','select',[['','Не указан'],['Человек','Человек'],['Теург','Теург']])]),...(d.kind==='subject'?profileInfo.map(([key,label,type])=>field(label,key,d.profile?.[key]??'',type)):[]),...(d.kind==='subject'?[]:[field('Категория / специализация','category',d.category)]),field('Позывной / второе имя','callsign',d.callsign),d.kind==='subject'?field('Статус внутри секты/племени','rank',d.rank):staffRankField(d),d.kind==='subject'?subjectStatus(d):field('Статус','status',d.status||'Активен'),...(d.kind==='staff'?[]:[field('Дата последней встречи / задержания','last_caught',d.last_caught,'date')]),field('Минимальный допуск','clearance',d.clearance,'select',optionLevels(2)),field(d.kind==='subject'?'Приметы, отличительные черты':'Особые приметы','signs',d.signs,'textarea'),field('Описание и дополнительные сведения','description',d.description,'textarea')],async v=>{v.kind=d.kind;if(d.kind==='staff'){if(v.agentCode&&!/^[0-9a-fA-F]{16}$/.test(v.agentCode))throw Error('Проверьте код агента');v.agentCode=v.agentCode.toLowerCase();v.staffUnits=Object.keys(divisions).filter(k=>v['unit_'+k]==='on');for(const k of Object.keys(divisions))delete v['unit_'+k]}if(d.kind==='subject'){v.unifiedTraits=true;v.groupName=groupNames(d.groupName).find(g=>'g:'+groupKey(g)===v.groupChoice)||'';delete v.groupChoice;v.profile={};for(const [key] of profileInfo){v.profile[key]=v[key]||'';delete v[key]}}let r=await api('dossiers'+(d.id?'/'+d.id:''),d.id?'PUT':'POST',v);await openD(r.id)});if(d.kind==='subject'){wireBirth();wireGroup();$('#editor [name=signs]').maxLength=12000}else staffFields(d);track?.()}
+async function dossierForm(d={kind:tab,clearance:2}){const editor=archiveEditor.bind(null,d);const track=await editor(d.id?'Редактирование дела':'Новое дело',[field(d.kind==='subject'?'Имя, фамилия':'Имя / обозначение','name',d.name),...(d.kind==='subject'?classFields(d):[field('Код агента','agentCode',d.agentCode||''),field('Тип сотрудника','staffType',d.staffType||'','select',[['','Не указан'],['Человек','Человек'],['Теург','Теург']])]),...(d.kind==='subject'?profileInfo.map(([key,label,type])=>field(label,key,d.profile?.[key]??'',type)):[]),field('Позывной / второе имя','callsign',d.callsign),d.kind==='subject'?field('Статус внутри секты/племени','rank',d.rank):staffRankField(d),d.kind==='subject'?subjectStatus(d):field('Статус','status',d.status||'Активен'),...(d.kind==='staff'?[]:[field('Дата последней встречи / задержания','last_caught',d.last_caught,'date')]),field('Минимальный допуск','clearance',d.clearance,'select',optionLevels(2)),field(d.kind==='subject'?'Приметы, отличительные черты':'Особые приметы','signs',d.signs,'textarea'),field('Описание и дополнительные сведения','description',d.description,'textarea')],async v=>{v.kind=d.kind;if(d.kind==='staff'){if(v.agentCode&&!/^[0-9a-fA-F]{16}$/.test(v.agentCode))throw Error('Проверьте код агента');v.agentCode=v.agentCode.toLowerCase();v.category=d.category||'';v.staffUnits=Object.keys(divisions).filter(k=>v['unit_'+k]==='on');for(const k of Object.keys(divisions))delete v['unit_'+k]}if(d.kind==='subject'){v.unifiedTraits=true;v.groupName=groupNames(d.groupName).find(g=>'g:'+groupKey(g)===v.groupChoice)||'';delete v.groupChoice;v.profile={};for(const [key] of profileInfo){v.profile[key]=v[key]||'';delete v[key]}}let r=await api('dossiers'+(d.id?'/'+d.id:''),d.id?'PUT':'POST',v);await openD(r.id)});if(d.kind==='subject'){wireBirth();wireGroup();$('#editor [name=signs]').maxLength=12000}else staffFields(d);track?.()}
  async function reportForm(d,r={}){
  const options=d.kind==='staff'?{...(r.id&&rtypes[r.kind]?{[r.kind]:rtypes[r.kind]}:{}),...staffDocs}:rtypes;
  await archiveEditor({...r,dossier_id:d.id},r.id?'Редактировать материал':'Новый материал',[field('Тип','kind',r.kind||Object.keys(options)[0],'select',Object.entries(options)),field('Заголовок','title',r.title),field('Дата события','event_date',r.event_date,'date'),field('Закрепить вверху','pinned',r.pinned,'checkbox'),field('Содержимое','body',r.body,'textarea')],async v=>{v.dossier_id=d.id;await api('reports'+(r.id?'/'+r.id:''),r.id?'PUT':'POST',v);await openD(d.id)});}
