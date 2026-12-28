@@ -2302,7 +2302,7 @@ function subjectStatus(d){
  return field('Статус','status',d.status||'','select',options)
 }
 function staffRankField(d){
- const old=d.rank||'',levels=optionLevels().map(([,label])=>[label,label]);levels.unshift(['СХ','Соло Хантер / СХ']);
+ const old=d.rank||'',levels=optionLevels().map(([,label])=>[label,label]);levels.unshift(['СХ','СХ']);
  const normal=old.replace(/^[OoоО]([1-5])$/,'О$1');
  const known=levels.some(([value])=>value===normal);
  if(old&&!known)return field('Уровень допуска','rank',old,'select',[[old,'Сохранить прежнее значение'],...levels]);
