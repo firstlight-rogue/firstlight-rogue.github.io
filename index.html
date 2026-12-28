@@ -1881,7 +1881,7 @@ function form(title,fields,onSave){const settings=title==='Настройки';
  if(dc){dc.placeholder='chizzi.';dc.autocapitalize='none';dc.autocomplete='off';dc.spellcheck=false;dc.insertAdjacentHTML('afterend','<small class="discordHint">Например, chizzi. Видно вам, владельцу и администраторам. Контакт не проверен.</small>')}
  f.querySelectorAll('select[name="clearance"],select[name="displayLevel"],select[name="rank"]').forEach(select=>{
  const indicator=document.createElement('span');select.previousElementSibling.append(indicator);
- function mark(){const n=Number(select.value.replace(/^О/,''));indicator.innerHTML=select.value==='solo'?accountBadge({solo:true}):n>=1&&n<=5?' '+badge(n):''}
+ function mark(){const n=Number(select.value.replace(/^О/,''));indicator.innerHTML=select.name==='rank'&&select.value==='СХ'?'<span class="tag clearance" data-level="1" title="Соло Хантер">СХ</span>':select.value==='solo'?accountBadge({solo:true}):n>=1&&n<=5?' '+badge(n):''}
  mark();select.addEventListener('change',mark)
  });if(fields.some(x=>x.name==='displayLevel')){let tip=document.createElement('p');tip.className='wide';tip.style.gridColumn='1 / -1';tip.textContent='Уровень виден в профиле и списке персонала. При любом допуске вам доступны весь общий архив и управление. Вы можете управлять публикациями во всех отделах.';f.append(tip)}bindAudience($('#editor'));const commitPalette=settings?paletteSettings(f):null;showInput($('#dialog'));$('#editor').onsubmit=async e=>{e.preventDefault();if($('#save').disabled)return;let data=Object.fromEntries(new FormData(e.target));for(let x of fields)if(x.type==='checkbox')data[x.name]=x.name==='soloAccess'?e.target.elements[x.name].checked:!!data[x.name];let save=$('#save');save.disabled=true;try{await onSave(data);commitPalette?.();$('#dialog').close();notice('Сохранено');}catch(e){if(e.message.includes('Позывной')&&title!=='Настройки')alert(e.message);notice(e.message)}finally{save.disabled=false}}}
  let tagCatalog=[];
@@ -2302,7 +2302,7 @@ function subjectStatus(d){
  return field('Статус','status',d.status||'','select',options)
 }
 function staffRankField(d){
- const old=d.rank||'',levels=optionLevels().map(([,label])=>[label,label]);
+ const old=d.rank||'',levels=optionLevels().map(([,label])=>[label,label]);levels.unshift(['СХ','Соло Хантер / СХ']);
  const normal=old.replace(/^[OoоО]([1-5])$/,'О$1');
  const known=levels.some(([value])=>value===normal);
  if(old&&!known)return field('Уровень допуска','rank',old,'select',[[old,'Сохранить прежнее значение'],...levels]);
