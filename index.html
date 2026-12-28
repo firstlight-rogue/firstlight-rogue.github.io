@@ -818,6 +818,10 @@ html[data-tone] #shell .miniAgent:not(.objectMini) .miniWho>span{
 @supports(grid-template-rows:subgrid){
  .records.lessonGrid button.record{grid-row:span 3;grid-template-rows:subgrid;row-gap:0}
 }
+
+.privateBadge{display:inline-block;font:600 12px/1.4 var(--mono);padding:3px 8px;border:1px solid currentColor;border-radius:7px;color:var(--ui-hot);vertical-align:middle;white-space:normal}
+#formFields label.field:has(input[name=adminOnly]),.adminOption{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:12px 15px;border:1px solid var(--line);border-radius:11px;background:var(--ui-raised);color:var(--fg);cursor:pointer}
+#formFields input[name=adminOnly],.adminOption input{order:-1;flex:none;width:21px;height:21px;margin:0;accent-color:var(--ui-hot)}
 </style></head><body><div class="gate panel" id="gate"><span class="heroMark" aria-hidden="true"></span><h1>Защищённый терминал</h1><div id="entryTabs" role="group" aria-label="Доступ к архиву"><button type="button" data-account="login">Вход</button><button type="button" data-account="register">Регистрация</button></div><div id="entryBody"></div><button id="entryOwner" data-account="activate" hidden>Привязать владельца</button><div id="diagnosis" hidden><p id="gateMessage" role="alert"></p><div class="actions"><button id="recheck">Повторить подключение</button><button id="clearSession" hidden>Забыть сеанс в этой вкладке</button></div><p><button type="button" id="checkRoutes">Проверить оба подключения</button></p><div id="routeReport" role="status" style="white-space:pre-line;overflow-wrap:anywhere"></div></div></div><div id="shell" class="shell" hidden><aside><div class="brand"><div class="mark" aria-hidden="true"></div><div><strong>First Light</strong><small>База данных</small></div></div><nav id="nav"></nav></aside><div class="workspace"><header class="agentBar"><div id="identity"></div><button class="gear" type="button" aria-label="Настройки профиля" title="Настройки" data-act="profile"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.2 2.8 3-1.3 2.3.8 2 2.3.6v3.7l-2.6.6-1 2 1.1 2.2-2.8 2.8-2.3-1.3-2 .8-.6 2.5H10l-.6-2.5-2-.9-2.3 1.3-2.8-2.9 1.3-2.3-.8-2L.5 15v-3.7l2.6-.6 1-2L3 6.5l2.8-2.8 2.3 1.4 1.4-.7Z" transform="translate(1 0) scale(.9 .86)"/><circle cx="12" cy="12" r="3.5"/></svg></button></header><main class="main" id="main"></main></div></div><dialog id="dialog"><div class="sectionhead"><h2 id="modalTitle"></h2><button data-act="cancel">×</button></div><form id="editor"><div class="formfields" id="formFields"></div><div class="actions" id="editorActions"><button class="primary" id="save" form="editor" type="submit">Сохранить</button></div></form><div class="actions" id="profileActions" hidden><button data-act="refresh">Обновить</button><button id="leave">Выйти</button><button id="ownerLogin" data-account="activate" hidden>Привязать владельца</button></div></dialog><div id="notice" role="status" hidden></div><dialog id="accountBox" style="max-width:460px"><form id="accountForm"><h2 id="accountTitle"></h2><p id="accountHint"></p>
 <label class="field" id="codeField" hidden>Одноразовый код<input id="ownerCode" type="password" maxlength="64" autocomplete="off" spellcheck="false"></label><label class="field" id="aliasField">Позывной<input id="accountAlias" autocomplete="username" required maxlength="60"></label>
 <label class="field" id="discordField" hidden>Имя пользователя Discord (обязательно)<input id="accountDiscord" placeholder="chizzi." autocapitalize="none" autocomplete="off" spellcheck="false" disabled><small class="discordHint">Пример: chizzi. Введите своё имя. Контакт виден вам, владельцу и администраторам. Принадлежность аккаунта не проверяется.</small></label>
@@ -1032,7 +1036,12 @@ function trackDossier(chosen,avatar,photos){
  dialog.addEventListener('close',()=>{ctl.abort();observer.disconnect();note.remove()},{once:true})
 }
 
+function privateField(x){
+ return permission.canManage?[field('Только для администраторов','adminOnly',!!x?.admin_only,'checkbox')]:[]
+}
+function privateBadge(x){return x?.admin_only?'<span class="privateBadge">Только для администраторов</span> ':''}
 async function archiveEditor(x,title,fields,submit){
+ fields=[...privateField(x),...fields];
  const chosen=new Set(tagIds(x.tagIds));const report=!!x.dossier_id,avatar=[],isCase=x.kind==='subject'&&!report;
  const photos=await fetchPhotos(x);
  if(!report&&x.hasAvatar){
@@ -1077,7 +1086,7 @@ function openImages(photos,start,id,revision){
  if(photos.length===1)d.lastElementChild.remove();
  d.onclose=()=>d.remove();document.body.append(d);show();d.showModal()
 }
-async function photoForm(x,title,fields,submit){
+async function photoForm(x,title,fields,submit){fields=[...privateField(x),...fields];
  const n=epoch,lesson=x?.kind==='lesson',photos=lesson?[...(x.photos||[])]:await fetchPhotos(x);if(n!==epoch)return;
  let loading=false;const clips=Array.from({length:x?.videoCount||0},(_,i)=>i);
  form(title,fields,v=>{if(loading||area?.dataset.importing)throw Error('Подождите, идёт обработка');if(lesson||x?.kind==='subject')return submit({...v,photos});return submit({...v,photos,clips:clips.slice(),existingClips:x?.videoCount||0})});
@@ -1446,7 +1455,7 @@ async function togglePin(id){
  if(unit===board&&thread===target)await showChannel(unit,!guide&&target===id?'':target,0)
 }
 
-function meta(x){return '<div class="postMeta">'+(x.pinned?'<span class="tag">Закреплено</span> ':'')+esc(x.author)+' · '+esc(fmt(x.created_at))+'</div>'}
+function meta(x){return '<div class="postMeta">'+privateBadge(x)+(x.pinned?'<span class="tag">Закреплено</span> ':'')+esc(x.author)+' · '+esc(fmt(x.created_at))+'</div>'}
 function postHTML(x,root){
  const quote=!root&&x.parent!==thread?'<blockquote>'+(x.replying_to?esc(x.replying_to)+' · '+formatted(x.excerpt,true):'Ответ удалён')+'</blockquote>':'';
  return '<article class="panel message">'+meta(x)+quote+'<div class="plain">'+rowMedia(x)+'</div>'+photoButton(x)+pinButton(x)+(visibleUnits().includes(board)?btn('Ответить','respond',x.id):'')+manageButtons(x)+'</article>'
@@ -1478,9 +1487,9 @@ async function spaceEdit(id){
  const staff=agent&&archiveLevel()>=2?await api('dossiers?kind=staff'):null;
  if(n!==epoch||unit!==board)return;
  const chosen=new Set(tagIds(x?.tags));
- form(agent?'Агент · '+unitName(unit):workspaces[s.kind],[field(agent?'Имя или позывной в реестре':'Название вкладки','label',x?.label||''),...(staff?[field('Связь с личным составом','staffId',x?.staffId||'','select',[['',x&&!x.staffId?'Без изменения связи':'Без связи'],...staff.map(d=>[d.id,d.name+(d.callsign?' · '+d.callsign:'')])])]:[])],async v=>{
+ form(agent?'Агент · '+unitName(unit):workspaces[s.kind],[...privateField(x),field(agent?'Имя или позывной в реестре':'Название вкладки','label',x?.label||''),...(staff?[field('Связь с личным составом','staffId',x?.staffId||'','select',[['',x&&!x.staffId?'Без изменения связи':'Без связи'],...staff.map(d=>[d.id,d.name+(d.callsign?' · '+d.callsign:'')])])]:[])],async v=>{
  if(v.staffId===(x?.staffId||''))delete v.staffId;
- const result=await api(spaceUrl(unit,s.kind),'POST',{action:'folder',label:v.label,tags:[...chosen],...(v.staffId===undefined?{}:{staffId:v.staffId}),...(x?{id:x.id,revision:x.revision}:{})});
+ const result=await api(spaceUrl(unit,s.kind),'POST',{action:'folder',adminOnly:v.adminOnly,label:v.label,tags:[...chosen],...(v.staffId===undefined?{}:{staffId:v.staffId}),...(x?{id:x.id,revision:x.revision}:{})});
  if(board===unit)await showChannel(unit,'guide:tab-'+result.id)
  });
  $('#editor').elements.label.maxLength=90;
@@ -1531,6 +1540,7 @@ async function editDescription(id){
  aboutDraft=el;
  el.innerHTML='<form class="unitWriter">'+(x?.title&&x.title!=='Об отделе'?'<label class="field">Заголовок<input name="title" maxlength="140" value="'+esc(x.title)+'"></label>':'')+'<label class="field">Текст описания<textarea name="message" rows="12"></textarea></label><div class="thumbs"></div><small>До пяти изображений. Нажмите «Вставить», чтобы поместить фото в текст. Остальные появятся под ним.</small><div class="actions"><input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden><button type="button" class="pick">Добавить фото</button><button type="submit" class="primary">Сохранить</button><button type="button" class="discard">Отмена</button></div><p role="alert"></p></form>';
  const f=el.querySelector('form'),area=f.elements.message,pick=f.querySelector('.pick'),file=f.querySelector('[type=file]'),save=f.querySelector('[type=submit]'),err=f.querySelector('[role=alert]');
+ if(permission.canManage)f.insertAdjacentHTML('afterbegin','<label class="adminOption"><input type="checkbox" name="adminOnly" '+(x?.admin_only?'checked':'')+'> Только для администраторов</label>');
  area.value=x?.message||'';addEditor(area);
  function thumbs(){
  const list=f.querySelector('.thumbs');list.replaceChildren();pick.disabled=pics.length>=5;pick.textContent='Добавить фото · '+pics.length+'/5';
@@ -1546,7 +1556,7 @@ async function editDescription(id){
  try{for(const one of files)pics.push(await resizePhoto(one));err.textContent=''}catch(e){err.textContent=e.message}finally{save.disabled=false;thumbs()}};
  f.querySelector('.discard').onclick=()=>{aboutDraft=null;showChannel(unit,'guide:about')};
  f.onsubmit=async e=>{e.preventDefault();if(save.disabled||area.dataset.importing)return;save.disabled=true;
- try{await api('channels/'+unit+'?guide=about','POST',{title:f.elements.title?.value||'Об отделе',message:area.value,photos:pics,...(x?{id,revision:x.revision}:{})});if(el===aboutDraft){aboutDraft=null;await showChannel(unit,'guide:about');notice('Сохранено')}}
+ try{await api('channels/'+unit+'?guide=about','POST',{adminOnly:f.elements.adminOnly?.checked,title:f.elements.title?.value||'Об отделе',message:area.value,photos:pics,...(x?{id,revision:x.revision}:{})});if(el===aboutDraft){aboutDraft=null;await showChannel(unit,'guide:about');notice('Сохранено')}}
  catch(e){err.textContent=e.message;if(e.status===403)refreshAccess(e.message)}finally{save.disabled=false}};
  area.focus()
 }
@@ -2134,7 +2144,7 @@ function card(d){
  if(t==='staff'||t==='subject'){[rows,tagCatalog,savedOptions]=await Promise.all([api('dossiers?kind='+t),api('tags'),t==='subject'&&archiveLevel()>=3?api('options'):[]]);w.innerHTML=head(labels[t],t==='staff'?'Реестр сотрудников и оперативников':'Досье на аномальные существа и лица интереса',(canCreateTag()?btn('Теги','tagManager'):'')+(archiveLevel()>=3?btn('+ Новое дело','new','','primary'):''))+'<div class="search"><input id="filter" placeholder="'+(t==='subject'?'Поиск по имени или позывному…':'Поиск по имени, позывному, категории…')+'">'+(t==='subject'?filters():'')+'<span id="count"></span></div><div class="records" id="list" tabindex="0" role="region" aria-label="Карточки реестра"></div>';showRegistry(t);return;}
  if(t==='lessons'){
  const catalog=await api('lessons?catalog=1');if(tab!==t)return;
- rows=catalog.items;
+ rows=catalog.items;privateCourses=catalog.privateGroups||[];
  courseNames=[...new Set([...catalog.groups,...rows.map(l=>l.category).filter(Boolean)])].sort((a,b)=>a.localeCompare(b,'ru'));
  if(course&&!courseNames.includes(course))course=null;
  drawCourses();return;
@@ -2148,7 +2158,7 @@ function card(d){
  if(t==='members'){rows=await api('members');const bans=me.owner?await api('networks'):[];w.innerHTML=head('Допуски и персонал','Допуск определяет доступ к материалам. Роль администратора назначает только владелец.',btn('Теги','tagManager')+(me.owner?btn('Пригласить','invite','','primary'):''))+'<div class="panel table-wrap"><table><thead><tr><th>Позывной</th><th>Допуск</th><th>Роль</th><th>Отделы</th><th>Действия</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+esc(r.alias)+(r.discord?'<small class="contactLine">Discord · @'+esc(r.discord)+'</small>':'')+'</td><td>'+badge(r.clearance)+'</td><td>'+ (r.blocked?'Заблокирован':r.owner?'Владелец':r.admin?'Администратор':r.clearance?'Сотрудник':'Ожидает допуска')+'</td>'+unitCell(r)+'<td>'+(!r.owner&&r.id!==me.id&&(me.owner||!r.admin)?(r.blocked?btn('Разблокировать','unblock',r.id):btn(r.clearance===0?'Выдать доступ':'Изменить','memberEdit',r.id)+(me.owner&&r.unbound?btn('Новая ссылка','reissue',r.id):'')+btn('Заблокировать','block',r.id))+btn('Удалить','memberDelete',r.id,'danger'):'—')+'</td></tr>').join('')+'</tbody></table></div>'+(me.owner?'<section class="panel" style="margin-top:20px"><h3>Баны</h3><p>Доступны только отдельные подтверждённые сети за последние 7 дней. Общий адрес может затронуть других людей. Снятие запрета не разблокирует аккаунт.</p>'+(bans.map(x=>'<div class="report">'+esc(x.label)+' · '+fmt(x.since)+' '+btn('Снять запрет','lift',x.id)+'</div>').join('')||'<p>Активных запретов нет.</p>')+'</section>':'');return;}
  }catch(e){w.innerHTML=head(labels[t],'Не удалось загрузить')+empty('Ошибка',esc(e.message));}}
  function reportCards(items){
- return '<div class="reportList" aria-label="'+(detail.dossier.kind==='staff'?'Прилагаемая документация':'Материалы дела')+'">'+items.map(r=>'<button type="button" class="reportCard" data-act="reportOpen" data-id="'+esc(r.id)+'" aria-haspopup="dialog"><span class="reportMeta">'+esc(staffDocs[r.kind]||rtypes[r.kind])+(r.pinned?' · Закреплено':'')+(r.photoCount?' · Фото: '+r.photoCount:'')+'</span><strong>'+esc(r.title)+'</strong><span class="reportMeta">'+esc(r.author)+' · '+esc(r.event_date||fmt(r.updated_at))+'</span></button>').join('')+'</div>'
+ return '<div class="reportList" aria-label="'+(detail.dossier.kind==='staff'?'Прилагаемая документация':'Материалы дела')+'">'+items.map(r=>'<button type="button" class="reportCard" data-act="reportOpen" data-id="'+esc(r.id)+'" aria-haspopup="dialog"><span class="reportMeta">'+privateBadge(r)+esc(staffDocs[r.kind]||rtypes[r.kind])+(r.pinned?' · Закреплено':'')+(r.photoCount?' · Фото: '+r.photoCount:'')+'</span><strong>'+esc(r.title)+'</strong><span class="reportMeta">'+esc(r.author)+' · '+esc(r.event_date||fmt(r.updated_at))+'</span></button>').join('')+'</div>'
 }
 function openReport(id){
  const r=detail?.reports?.find(x=>x.id===id);if(!r)return;
@@ -2174,7 +2184,7 @@ function dossierPanel(d){
  const textBlock=(title,value)=>String(value??'').trim()?'<section class="fileSection"><h3>'+title+'</h3><div class="plain">'+formatted(value)+'</div></section>':'';
  return '<section class="panel dossier">'+
  '<header class="fileHero">'+avatarTile(d,true)+'<div class="fileBio">'+
- '<div class="fileState">'+(d.kind==='subject'?'':badge(d.clearance))+'<span>'+esc(d.status||'Статус не указан')+'</span></div>'+
+ '<div class="fileState">'+privateBadge(d)+(d.kind==='subject'?'':badge(d.clearance))+'<span>'+esc(d.status||'Статус не указан')+'</span></div>'+
  '<h2>'+esc(d.name)+'</h2>'+
  (d.callsign&&d.callsign!==d.name?'<div class="fileAlias">Позывной · '+esc(d.callsign)+'</div>':'')+badges(d.tagIds)+
  (d.groupTags&&tagIds(d.groupTags).length?'<div class="groupMarks">Теги группы'+badges(d.groupTags)+'</div>':'')+'</div></header>'+
@@ -2236,25 +2246,25 @@ async function dossierForm(d={kind:tab,clearance:2}){const editor=archiveEditor.
  async function reportForm(d,r={}){
  const options=d.kind==='staff'?{...(r.id&&rtypes[r.kind]?{[r.kind]:rtypes[r.kind]}:{}),...staffDocs}:rtypes;
  await archiveEditor({...r,dossier_id:d.id},r.id?'Редактировать материал':'Новый материал',[field('Тип','kind',r.kind||Object.keys(options)[0],'select',Object.entries(options)),field('Заголовок','title',r.title),field('Дата события','event_date',r.event_date,'date'),field('Закрепить вверху','pinned',r.pinned,'checkbox'),field('Содержимое','body',r.body,'textarea')],async v=>{v.dossier_id=d.id;await api('reports'+(r.id?'/'+r.id:''),r.id?'PUT':'POST',v);await openD(d.id)});}
- let course=null,courseNames=[];
+ let course=null,courseNames=[],privateCourses=[];
 function drawCourses(){
  const edit=archiveLevel()>=4;
  const counts=new Map();
  for(const l of rows){const key=l.category||'';counts.set(key,(counts.get(key)||0)+1)}
  const selected=course===null?rows:rows.filter(l=>(l.category||'')===course);
  const options=[null,...courseNames,...(edit||counts.has('')?['']:[])];
- const tabs=options.map(name=>'<button type="button" data-act="courseSelect" data-id="'+(name===null?'all':esc(name?'g'+name:''))+'" aria-pressed="'+(course===name)+'">'+esc(name===null?'Все лекции':name||'Без группы')+'<span>'+(name===null?rows.length:counts.get(name)||0)+'</span></button>').join('');
- $('#main').innerHTML=head('Учебный центр','База знаний для сотрудников и новобранцев',edit?btn('+ Создать группу','courseNew')+btn('+ Добавить лекцию','lessonNew','','primary'):'')+
+ const tabs=options.map(name=>'<button type="button" data-act="courseSelect" data-id="'+(name===null?'all':esc(name?'g'+name:''))+'" aria-pressed="'+(course===name)+'">'+(privateCourses.includes(name)?'🔒 ':'')+esc(name===null?'Все лекции':name||'Без группы')+'<span>'+(name===null?rows.length:counts.get(name)||0)+'</span></button>').join('');
+ $('#main').innerHTML=head('Учебный центр','База знаний для сотрудников и новобранцев',edit?(course&&permission.canManage?btn('Видимость группы','coursePrivacy'):'')+btn('+ Создать группу','courseNew')+btn('+ Добавить лекцию','lessonNew','','primary'):'')+
  '<div class="courseTabs" role="group" aria-label="Группы лекций">'+tabs+'</div>'+
- (selected.length?'<div class="records lessonGrid">'+selected.map(l=>'<button class="record" data-act="lessonOpen" data-id="'+esc(l.id)+'"><div class="record-top"><span class="mono">'+esc(l.category||'Без группы')+'</span>'+badge(l.clearance)+'</div><h3>'+esc(l.title.replace(/\( +/g,'(').replace(/ +\)/g,')'))+'</h3><p>Учебный материал</p></button>').join('')+'</div>':empty('Лекций пока нет',edit?'Нажмите «Добавить лекцию», чтобы создать материал здесь.':'Здесь появятся доступные вам материалы.'))
+ (selected.length?'<div class="records lessonGrid">'+selected.map(l=>'<button class="record" data-act="lessonOpen" data-id="'+esc(l.id)+'"><div class="record-top"><span class="mono">'+privateBadge(l)+esc(l.category||'Без группы')+'</span>'+badge(l.clearance)+'</div><h3>'+esc(l.title.replace(/\( +/g,'(').replace(/ +\)/g,')'))+'</h3><p>Учебный материал</p></button>').join('')+'</div>':empty('Лекций пока нет',edit?'Нажмите «Добавить лекцию», чтобы создать материал здесь.':'Здесь появятся доступные вам материалы.'))
 }
 function newCourse(){
- form('Создать группу',[field('Название группы','name','')],async v=>{
- const result=await api('lessons/groups','POST',{name:v.name});course=result.name;await render('lessons')
+ form('Создать группу',[...privateField(null),field('Название группы','name','')],async v=>{
+ const result=await api('lessons/groups','POST',{name:v.name,adminOnly:v.adminOnly});course=result.name;await render('lessons')
  })
 }
 async function lessonForm(l={}){await photoForm({...l,kind:'lesson'},l.id?'Изменить материал':'Новый учебный материал',[field('Заголовок','title',l.title),field('Группа','category',l.id?(l.category||''):(course||''),'select',[['','Без группы'],...courseNames.map(n=>[n,n])]),field('Минимальный допуск','clearance',l.clearance||1,'select',optionLevels()),field('Текст лекции','body',l.body,'textarea')],async v=>{await api('lessons'+(l.id?'/'+l.id:''),l.id?'PUT':'POST',{...v,updated_at:l.updated_at});course=v.category||'';await render('lessons')});}
- async function openL(id){let l=await api('lessons/'+id);l.photos=l.photos||[];detail=l;$('#main').innerHTML=head(esc(l.title),esc(l.category),btn('Назад','back')+(archiveLevel()>=4?btn('Редактировать','lessonEdit',id,'primary')+btn('Удалить','lessonDelete',id,'danger'):''))+'<div class="panel lesson">'+badge(l.clearance)+'<div class="plain">'+lessonMedia(l)+'</div></div>'}
+ async function openL(id){let l=await api('lessons/'+id);l.photos=l.photos||[];detail=l;$('#main').innerHTML=head(esc(l.title),esc(l.category),btn('Назад','back')+(archiveLevel()>=4?btn('Редактировать','lessonEdit',id,'primary')+btn('Удалить','lessonDelete',id,'danger'):''))+'<div class="panel lesson">'+privateBadge(l)+badge(l.clearance)+'<div class="plain">'+lessonMedia(l)+'</div></div>'}
  document.addEventListener('click',async e=>{let b=e.target.closest('button');if(!b)return;let a=b.dataset.act,id=b.dataset.id;if(b.dataset.nav){await render(b.dataset.nav);return;}try{switch(a){
  case 'tagManager':await tagManager();break;case 'groupTags':await assignGroup(id);break;case 'units':assignUnits(rows.find(r=>r.id===id));break;
  case 'postEdit':await changeChannelItem(id,false);break;case 'channelDelete':await changeChannelItem(id,true);break;case 'videos':watchClips(id);break;case 'pinItem':await togglePin(id);break;case 'casePhoto':await viewPhotos(id,detail.dossier);break;case 'photos':await viewPhotos(id);break;case 'unitDescribe':await editDescription(id);break;
@@ -2276,7 +2286,12 @@ async function lessonForm(l={}){await photoForm({...l,kind:'lesson'},l.id?'Из�
  case 'channelPage':await showChannel(board,thread,Number(id));break;
  case 'newTopic':await compose(null);break;
  case 'respond':await compose(id);break;
- case 'back':await render(tab);break;case 'new':await dossierForm();break;case 'open':await openD(id);break;case 'edit':await dossierForm(detail.dossier);break;case 'delete':if(confirm('Удалить дело и его материалы?')){await api('dossiers/'+id,'DELETE');await render(tab)}break;case 'reportNew':await reportForm(detail.dossier);break;case 'reportOpen':openReport(id);break;case 'reportEdit':$('#reportView')?.close();await reportForm(detail.dossier,detail.reports.find(r=>r.id===id));break;case 'reportDelete':if(confirm('Удалить этот материал?')){let did=detail.dossier.id;await api('reports/'+id,'DELETE');await openD(did)}break;case 'lessonPhoto':if(detail?.photos?.[Number(id)])openImages(detail.photos,Number(id),detail.id,detail.updated_at);break;case 'courseNew':newCourse();break;case 'courseSelect':course=id==='all'?null:id.slice(1);drawCourses();break;case 'lessonNew':await lessonForm();break;case 'lessonOpen':await openL(id);break;case 'lessonEdit':await lessonForm(detail);break;case 'lessonDelete':if(confirm('Удалить лекцию?')){await api('lessons/'+id,'DELETE');await render('lessons')}break;case 'invite':form('Пригласить участника',[field('Позывной','alias',''),field('Допуск','clearance',1,'select',optionLevels(1))],async v=>{let result=await api('invite','POST',v);prompt('Скопируйте личную ссылку и передайте только этому участнику. Она показывается один раз.',"https://firstlight-rogue.github.io/#join="+result.key);await render('members')});break;case 'lift':if(confirm('Снять запрет для этой сети?')){await api('networks/'+id,'DELETE',{});await render('members')}break;
+ case 'back':await render(tab);break;case 'new':await dossierForm();break;case 'open':await openD(id);break;case 'edit':await dossierForm(detail.dossier);break;case 'delete':if(confirm('Удалить дело и его материалы?')){await api('dossiers/'+id,'DELETE');await render(tab)}break;case 'reportNew':await reportForm(detail.dossier);break;case 'reportOpen':openReport(id);break;case 'reportEdit':$('#reportView')?.close();await reportForm(detail.dossier,detail.reports.find(r=>r.id===id));break;case 'reportDelete':if(confirm('Удалить этот материал?')){let did=detail.dossier.id;await api('reports/'+id,'DELETE');await openD(did)}break;case 'lessonPhoto':if(detail?.photos?.[Number(id)])openImages(detail.photos,Number(id),detail.id,detail.updated_at);break;case 'coursePrivacy':{
+ const name=course,hidden=privateCourses.includes(name);
+ form('Видимость · '+name,privateField({admin_only:hidden}),async v=>{
+ if(hidden&&!v.adminOnly&&!confirm('Открыть группу? Все лекции без собственной отметки станут доступны по уровню допуска.'))throw Error('Изменение отменено');
+ await api('lessons/groups','PATCH',{name,adminOnly:v.adminOnly});await render('lessons')});break}
+ case 'courseNew':newCourse();break;case 'courseSelect':course=id==='all'?null:id.slice(1);drawCourses();break;case 'lessonNew':await lessonForm();break;case 'lessonOpen':await openL(id);break;case 'lessonEdit':await lessonForm(detail);break;case 'lessonDelete':if(confirm('Удалить лекцию?')){await api('lessons/'+id,'DELETE');await render('lessons')}break;case 'invite':form('Пригласить участника',[field('Позывной','alias',''),field('Допуск','clearance',1,'select',optionLevels(1))],async v=>{let result=await api('invite','POST',v);prompt('Скопируйте личную ссылку и передайте только этому участнику. Она показывается один раз.',"https://firstlight-rogue.github.io/#join="+result.key);await render('members')});break;case 'lift':if(confirm('Снять запрет для этой сети?')){await api('networks/'+id,'DELETE',{});await render('members')}break;
 case 'unblock':{let r=rows.find(x=>x.id===id);if(confirm('Разблокировать '+r.alias+'? Если был запрет IP, его нужно снять отдельно.')){let result=await api('members/'+id,'POST',{action:'unblock',confirm:r.alias});if(result.key)prompt('Старая ссылка отозвана. Передайте новую ссылку участнику:','https://firstlight-rogue.github.io/#join='+result.key);await render('members')}break}
 case 'block':case 'memberDelete':{const r=rows.find(x=>x.id===id);if(!r||r.owner)break;const del=a==='memberDelete';form((del?'Удалить ':'Заблокировать ')+r.alias+'?',[
  field('Сессии и приглашения будут отозваны. '+(del?'Позывной освободится. Материалы останутся. ':'Допуск сохранится до разблокировки. ')+'Введите позывной для подтверждения','confirm',''),
