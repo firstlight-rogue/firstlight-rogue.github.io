@@ -832,7 +832,16 @@ html[data-tone] #shell .miniAgent:not(.objectMini) .miniWho>span{
 #shell .lessonAccess{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:15px;line-height:1.4}
 #shell .lessonAccess .clearance{flex:none}
 #shell .lesson .lessonAccess{margin:0 0 16px}
-</style></head><body><div class="gate panel" id="gate"><span class="heroMark" aria-hidden="true"></span><h1>Защищённый терминал</h1><div id="entryTabs" role="group" aria-label="Доступ к архиву"><button type="button" data-account="login">Вход</button><button type="button" data-account="register">Регистрация</button></div><div id="entryBody"></div><button id="entryOwner" data-account="activate" hidden>Привязать владельца</button><div id="diagnosis" hidden><p id="gateMessage" role="alert"></p><div class="actions"><button id="recheck">Повторить подключение</button><button id="clearSession" hidden>Забыть сеанс в этой вкладке</button></div><p><button type="button" id="checkRoutes">Проверить оба подключения</button></p><div id="routeReport" role="status" style="white-space:pre-line;overflow-wrap:anywhere"></div></div></div><div id="shell" class="shell" hidden><aside><div class="brand"><div class="mark" aria-hidden="true"></div><div><strong>First Light</strong><small>База данных</small></div></div><nav id="nav"></nav></aside><div class="workspace"><header class="agentBar"><div id="identity"></div><button class="gear" type="button" aria-label="Настройки профиля" title="Настройки" data-act="profile"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.2 2.8 3-1.3 2.3.8 2 2.3.6v3.7l-2.6.6-1 2 1.1 2.2-2.8 2.8-2.3-1.3-2 .8-.6 2.5H10l-.6-2.5-2-.9-2.3 1.3-2.8-2.9 1.3-2.3-.8-2L.5 15v-3.7l2.6-.6 1-2L3 6.5l2.8-2.8 2.3 1.4 1.4-.7Z" transform="translate(1 0) scale(.9 .86)"/><circle cx="12" cy="12" r="3.5"/></svg></button></header><main class="main" id="main"></main></div></div><dialog id="dialog"><div class="sectionhead"><h2 id="modalTitle"></h2><button data-act="cancel">×</button></div><form id="editor"><div class="formfields" id="formFields"></div><div class="actions" id="editorActions"><button class="primary" id="save" form="editor" type="submit">Сохранить</button></div></form><div class="actions" id="profileActions" hidden><button data-act="refresh">Обновить</button><button id="leave">Выйти</button><button id="ownerLogin" data-account="activate" hidden>Привязать владельца</button></div></dialog><div id="notice" role="status" hidden></div><dialog id="accountBox" style="max-width:460px"><form id="accountForm"><h2 id="accountTitle"></h2><p id="accountHint"></p>
+
+.inkPicker{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--ui-sheet,var(--panel));margin:6px 0}
+.inkPicker[hidden]{display:none}
+#shell .inkPicker button,dialog .inkPicker button{min-height:34px;padding:4px 9px;border-radius:8px;font-size:15px}
+.inkPicker button[data-ink]{width:34px;display:grid;place-items:center}
+.inkPicker button[data-ink]::before{content:'';width:20px;height:20px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 1px #ffffff42}
+.inkPicker button:hover,.inkPicker button:focus-visible{outline:2px solid currentColor}
+.inkMark{display:inline-block;font-weight:700;line-height:1.1;border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#ff9198,#ffda70,#66e4e6,#c4a6ff) 1}
+html body .richInk,html body .richInk :is(strong,em,u,s,a){color:var(--ink)!important}
+[data-ink=red]{--ink:#ff9198}html[data-tone=light] [data-ink=red]{--ink:#a51e39}[data-ink=orange]{--ink:#ffb277}html[data-tone=light] [data-ink=orange]{--ink:#943e00}[data-ink=gold]{--ink:#ffda70}html[data-tone=light] [data-ink=gold]{--ink:#775600}[data-ink=green]{--ink:#7ce6ab}html[data-tone=light] [data-ink=green]{--ink:#006638}[data-ink=cyan]{--ink:#66e4e6}html[data-tone=light] [data-ink=cyan]{--ink:#006773}[data-ink=blue]{--ink:#8ec5ff}html[data-tone=light] [data-ink=blue]{--ink:#1255ad}[data-ink=violet]{--ink:#c4a6ff}html[data-tone=light] [data-ink=violet]{--ink:#6733b2}[data-ink=pink]{--ink:#ffa4da}html[data-tone=light] [data-ink=pink]{--ink:#a3196d}</style></head><body><div class="gate panel" id="gate"><span class="heroMark" aria-hidden="true"></span><h1>Защищённый терминал</h1><div id="entryTabs" role="group" aria-label="Доступ к архиву"><button type="button" data-account="login">Вход</button><button type="button" data-account="register">Регистрация</button></div><div id="entryBody"></div><button id="entryOwner" data-account="activate" hidden>Привязать владельца</button><div id="diagnosis" hidden><p id="gateMessage" role="alert"></p><div class="actions"><button id="recheck">Повторить подключение</button><button id="clearSession" hidden>Забыть сеанс в этой вкладке</button></div><p><button type="button" id="checkRoutes">Проверить оба подключения</button></p><div id="routeReport" role="status" style="white-space:pre-line;overflow-wrap:anywhere"></div></div></div><div id="shell" class="shell" hidden><aside><div class="brand"><div class="mark" aria-hidden="true"></div><div><strong>First Light</strong><small>База данных</small></div></div><nav id="nav"></nav></aside><div class="workspace"><header class="agentBar"><div id="identity"></div><button class="gear" type="button" aria-label="Настройки профиля" title="Настройки" data-act="profile"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.2 2.8 3-1.3 2.3.8 2 2.3.6v3.7l-2.6.6-1 2 1.1 2.2-2.8 2.8-2.3-1.3-2 .8-.6 2.5H10l-.6-2.5-2-.9-2.3 1.3-2.8-2.9 1.3-2.3-.8-2L.5 15v-3.7l2.6-.6 1-2L3 6.5l2.8-2.8 2.3 1.4 1.4-.7Z" transform="translate(1 0) scale(.9 .86)"/><circle cx="12" cy="12" r="3.5"/></svg></button></header><main class="main" id="main"></main></div></div><dialog id="dialog"><div class="sectionhead"><h2 id="modalTitle"></h2><button data-act="cancel">×</button></div><form id="editor"><div class="formfields" id="formFields"></div><div class="actions" id="editorActions"><button class="primary" id="save" form="editor" type="submit">Сохранить</button></div></form><div class="actions" id="profileActions" hidden><button data-act="refresh">Обновить</button><button id="leave">Выйти</button><button id="ownerLogin" data-account="activate" hidden>Привязать владельца</button></div></dialog><div id="notice" role="status" hidden></div><dialog id="accountBox" style="max-width:460px"><form id="accountForm"><h2 id="accountTitle"></h2><p id="accountHint"></p>
 <label class="field" id="codeField" hidden>Одноразовый код<input id="ownerCode" type="password" maxlength="64" autocomplete="off" spellcheck="false"></label><label class="field" id="aliasField">Позывной<input id="accountAlias" autocomplete="username" required maxlength="60"></label>
 <label class="field" id="requestField" hidden>Запрашиваемый допуск<select id="requestedLevel" disabled required><option value="">Выберите уровень</option><option value="1">О1</option><option value="2">О2</option><option value="3">О3</option><option value="4">О4</option><option value="5">О5</option></select></label><label class="field" id="discordField" hidden>Имя пользователя Discord (обязательно)<input id="accountDiscord" placeholder="chizzi." autocapitalize="none" autocomplete="off" spellcheck="false" disabled><small class="discordHint">Пример: chizzi. Введите своё имя. Контакт виден вам, владельцу и администраторам.</small></label>
 <label class="field" style="margin-top:14px">Пароль<input id="accountPass" type="password" autocomplete="current-password" maxlength="256" required></label>
@@ -1179,9 +1188,10 @@ function linkedText(value){
  }).join('')
 }
 const richTags={'**':'strong','*':'em','__':'u','~~':'s','||':'spoiler','`':'code'};
+const inkList=[["red","Коралловый"],["orange","Оранжевый"],["gold","Золотой"],["green","Зелёный"],["cyan","Бирюзовый"],["blue","Голубой"],["violet","Фиолетовый"],["pink","Розовый"]];
 function inlineText(value,short=false){
  const stack=[{html:'',key:''}];
- for(const match of value.matchAll(/https?:\/\/[^\s<>"'|*`~]+|\\[\\*~_|`]|\*\*\*|\*\*|__|~~|\|\||[*`]|[^hH*~_|`\\]+|[\s\S]/gi)){
+ for(const match of value.matchAll(/\[c=[a-z]+\]|\[\/c\]|https?:\/\/[^\s<>"'|*`~\[]+|\\[\\*~_|`]|\*\*\*|\*\*|__|~~|\|\||[*`]|[^hH*~_|`\\\[]+|[\s\S]/gi)){
  let token=match[0],top=stack[stack.length-1];
  if(token==='***'&&top.key!==String.fromCharCode(96)){
  if(!(top.key==='*'&&stack.at(-2)?.key==='**')&&value.indexOf('***',match.index+3)<0){top.html+='***';continue}
@@ -1196,6 +1206,12 @@ function inlineText(value,short=false){
  let tail='';
  if(top.key==='__'&&token.endsWith('__')){token=token.slice(0,-2);tail='__'}
  top.html+=short?esc(token):linkedText(token);if(!tail)continue;token=tail
+ }
+ if(token==='[/c]'&&top.ink){
+ stack.pop();stack[stack.length-1].html+='<span class="richInk" data-ink="'+top.ink+'">'+top.html+'</span>';continue
+ }
+ if(token.startsWith('[c=')&&top.key!==String.fromCharCode(96)&&stack.length<10&&inkList.some(([key])=>token==='[c='+key+']')){
+ stack.push({html:'',key:token,ink:token.slice(3,-1)});continue
  }
  if(!Object.hasOwn(richTags,token)){top.html+=esc(token);continue}
  if(top.key===token){
@@ -1434,6 +1450,7 @@ function addEditor(area){
  function apply(k){
  if(k==='preview'){preview.hidden=!preview.hidden;toggle.setAttribute('aria-pressed',String(!preview.hidden));update();return}
  let a=area.selectionStart,b=area.selectionEnd,v=area.value,selected=v.slice(a,b),insert='',left=0,right=0;
+ if(k==='clear'&&a===b&&v.slice(b,b+4)==='[/c]')return paint('');
  if(k==='clear'&&!selected){a=0;b=v.length;selected=v}
  if(['quote','list','number'].includes(k)){
  a=v.lastIndexOf('\n',a-1)+1;let end=v.indexOf('\n',Math.max(a,b-1));b=end<0?v.length:end;
@@ -1446,7 +1463,10 @@ function addEditor(area){
  for(const key of k==='clear'?marks:[k]){
  if(a>=key.length&&v.slice(a-key.length,a)===key&&v.slice(b,b+key.length)===key){a-=key.length;b+=key.length;if(k!=='clear'){insert=selected;unwrapped=true;break}}
  }
- if(k==='clear')insert=selected.replace(/^(?:> |[-*] |\d{1,5}\. )/gm,'').replace(/^```\n?|\n?```$/gm,'').replace(/(\*\*|__|~~|\|\||`|\*)([^\n]+?)\1/g,'$2').replace(/(\*\*|__|~~|\|\||`|\*)([^\n]+?)\1/g,'$2');
+ if(k==='clear'&&v.slice(b,b+4)==='[/c]'){
+ const mark=v.slice(0,a).match(/\[c=[a-z]+\]$/);if(mark){a-=mark[0].length;b+=4}
+ }
+ if(k==='clear')insert=selected.replace(/\[c=[a-z]+\]|\[\/c\]/g,'').replace(/^(?:> |[-*] |\d{1,5}\. )/gm,'').replace(/^```\n?|\n?```$/gm,'').replace(/(\*\*|__|~~|\|\||`|\*)([^\n]+?)\1/g,'$2').replace(/(\*\*|__|~~|\|\||`|\*)([^\n]+?)\1/g,'$2');
  else if(!unwrapped){
  if(selected.length>=2*k.length&&selected.startsWith(k)&&selected.endsWith(k))insert=selected.slice(k.length,-k.length);
  else if(k==='`'&&selected.includes('\n')){insert='```\n'+selected+'\n```';left=right=4}
@@ -1459,6 +1479,37 @@ function addEditor(area){
  for(const [key,icon,title] of formats){
  const b=document.createElement('button');b.type='button';b.innerHTML=icon;b.title=title;b.setAttribute('aria-label',title);b.onmousedown=e=>e.preventDefault();b.onclick=()=>apply(key);bar.append(b)
  }
+ const ink=document.createElement('button'),picker=document.createElement('div');
+ ink.type='button';ink.innerHTML='<span class="inkMark">A</span> Цвет';ink.title='Цвет выделенного текста';ink.setAttribute('aria-expanded','false');
+ bar.insertBefore(ink,bar.lastElementChild);
+ picker.className='inkPicker';picker.hidden=true;picker.setAttribute('role','group');picker.setAttribute('aria-label','Цвет текста');bar.after(picker);
+ function showInk(on){picker.hidden=!on;ink.setAttribute('aria-expanded',String(on))}
+ function paint(key){
+ let a=area.selectionStart,b=area.selectionEnd,v=area.value;
+ const open=key?'[c='+key+']':'',close=key?'[/c]':'';
+ const left=v.slice(0,a).match(/\[c=[a-z]+\]$/);
+ if(left&&v.slice(b,b+4)==='[/c]'){a-=left[0].length;b+=4}
+ else if(a===b){
+ const start=v.lastIndexOf('[c=',a),end=v.indexOf('[/c]',a);
+ if(start>=0&&end>=0&&!v.slice(start,a).includes('[/c]')&&!v.slice(a,end).includes('[c=')){a=start;b=end+4}
+ else{notice('Выделите текст для изменения цвета');area.focus();return}
+ }
+ let raw=v.slice(a,b);
+ if((raw.match(/\[c=[a-z]+\]/g)||[]).length!==(raw.match(/\[\/c\]/g)||[]).length){notice('Выделите окрашенный фрагмент целиком');return}
+ raw=raw.replace(/\[c=[a-z]+\]|\[\/c\]/g,'');
+ const result=raw.split('\n').map(line=>line.replace(/^(\s*(?:(?:> |[-*] |\d{1,5}\. ))?)(.*)$/,(_,lead,body)=>body?lead+open+body+close:line)).join('\n');
+ if(v.length-b+a+result.length>area.maxLength){notice('Превышен лимит текста');return}
+ area.setRangeText(result,a,b,'select');area.focus();
+ if(open&&result.startsWith(open)&&result.endsWith(close))area.setSelectionRange(a+open.length,a+result.length-close.length);
+ area.dispatchEvent(new Event('input',{bubbles:true}));showInk(false)
+ }
+ for(const [key,name] of [...inkList,['','Без цвета']]){
+ const sw=document.createElement('button');sw.type='button';sw.title=name;sw.setAttribute('aria-label',name);
+ if(key)sw.dataset.ink=key;else sw.textContent=name;
+ sw.onmousedown=e=>e.preventDefault();sw.onclick=()=>paint(key);picker.append(sw)
+ }
+ ink.onmousedown=e=>e.preventDefault();ink.onclick=()=>showInk(picker.hidden);
+ box.addEventListener('keydown',e=>{if(e.key==='Escape'&&!picker.hidden){e.preventDefault();e.stopPropagation();showInk(false);area.focus()}});
  resizeText(area);const toggle=bar.lastElementChild;toggle.setAttribute('aria-pressed','false');
  area.onkeydown=e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey)return;const key={KeyB:'**',KeyI:'*',KeyU:'__',Backslash:'clear'}[e.code];if(key){e.preventDefault();apply(key)}}
 }
@@ -1466,7 +1517,7 @@ function addEditor(area){
 
 function guideContent(d,k,writable){
  guideItems=d.items;
- return '<div class="stream">'+d.items.map(x=>'<article data-about="'+esc(x.id)+'" class="panel message">'+meta(x)+(x.revision>1?'<small>Обновлено · '+esc(fmt(x.updated_at))+'</small>':'')+'<h3>'+esc(x.title)+'</h3><div class="plain">'+rowMedia(x)+'</div>'+photoButton(x)+pinButton(x)+(writable&&(x.mine||moderate())?btn('Редактировать','guideEdit',x.id):'')+(moderate()?btn('Удалить','channelDelete',x.id,'danger'):'')+'</article>').join('')+'</div>'+(d.items.length?'':empty('Публикаций пока нет',writable?(board==='firstlight'&&k==='about'?'Здесь будут общие сведения для всех отделов.':folderSection(k)?'Добавьте первую запись в эту вкладку.':guides[k][1]):'Здесь появятся публикации участников отдела.'))
+ return '<div class="stream">'+d.items.map(x=>'<article data-about="'+esc(x.id)+'" class="panel message">'+meta(x)+(x.revision>1?'<small>Обновлено · '+esc(fmt(x.updated_at))+'</small>':'')+'<h3>'+esc(x.title)+'</h3><div class="plain">'+rowMedia(x)+'</div>'+photoButton(x)+(writable?pinButton(x):'')+(writable&&(x.mine||moderate())?btn('Редактировать','guideEdit',x.id):'')+(moderate()?btn('Удалить','channelDelete',x.id,'danger'):'')+'</article>').join('')+'</div>'+(d.items.length?'':empty('Публикаций пока нет',writable?(board==='firstlight'&&k==='about'?'Здесь будут общие сведения для всех отделов.':folderSection(k)?'Добавьте первую запись в эту вкладку.':guides[k][1]):'Здесь появятся публикации участников отдела.'))
 }
 async function guideEditor(id){
  const unit=board,k=thread.slice(6),page=part,x=guideItems.find(v=>v.id===id);
@@ -1517,27 +1568,40 @@ function localMenu(active){
 }
 function spaceHeader(s){
  const agent=s.kind==='registry',current=s.current;
- let html='<div class="spaceBody"><div class="actions">'+btn(agent?'+ Добавить агента':'+ Создать вкладку','spaceCreate','','primary')+
+ let html='<div class="spaceBody"><div class="actions">'+(!agent||trainingEditor()?btn(agent?'+ Добавить агента':'+ Создать вкладку','spaceCreate','','primary'):'')+
  (canCreateTag()?btn('Теги отдела','spaceTags'):'')+
  (agent?btn('Прежние материалы','guide','resources'):'')+'</div>';
- if(!s.folders.length)return html+'<p>'+(agent?'Добавьте самостоятельную карточку или свяжите её с доступным личным делом.':'Создайте первую вкладку, чтобы хранить в ней отдельные записи.')+'</p></div>';
+ if(!s.folders.length)return html+'<p>'+(agent?'В реестре пока нет агентов.':'Создайте первую вкладку, чтобы хранить в ней отдельные записи.')+'</p></div>';
  html+='<div class="folderTabs">'+s.folders.map(f=>'<button data-act="spaceOpen" data-id="'+f.id+'" aria-pressed="'+(current?.id===f.id)+'"><strong>'+esc(f.label)+'</strong><span class="chips">'+s.tags.filter(t=>tagIds(f.tags).includes(t.id)).map(t=>tagChip(t)).join('')+'</span></button>').join('')+'</div>';
  if(!current)return html+'</div>';
  return html+'<div class="actions">'+(current.staffId?btn('Личное дело · '+esc(current.staffName),'spaceStaff',current.staffId):'')+
- btn('+ Добавить запись','guideNew','','primary')+((current.mine||moderate())?btn(agent?'Изменить агента':'Изменить вкладку','spaceEdit',current.id):'')+(moderate()&&!guideItems.length&&!part?btn('Удалить пустую вкладку','spaceRemove',current.id,'danger'):'')+'</div></div>'
+ (!agent||trainingEditor()?btn('+ Добавить запись','guideNew','','primary'):'')+((!agent||trainingEditor())&&(current.mine||moderate())?btn(agent?'Изменить агента':'Изменить вкладку','spaceEdit',current.id):'')+(moderate()&&!guideItems.length&&!part?btn('Удалить пустую вкладку','spaceRemove',current.id,'danger'):'')+'</div></div>'
 }
 async function spaceEdit(id){
  const s=space,unit=board,n=epoch,x=s.folders.find(f=>f.id===id),agent=s.kind==='registry';
  if(id&&!x||x&&!x.mine&&!moderate())return;
- const staff=agent&&archiveLevel()>=2?await api('dossiers?kind=staff'):null;
+ if(agent&&!trainingEditor())return;
+ const agents=(s.agents||[]).filter(a=>!s.folders.some(f=>f.label===a));
+ if(agent&&!x&&!agents.length)return notice('Нет новых участников отдела для добавления');
+ const norm=a=>String(a||'').normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase().replace(/ё/g,'е');
+ const staff=agent?(await api('dossiers?kind=staff')).filter(d=>(x?[x.label]:agents).some(a=>norm(a)===norm(d.callsign))):null;
  if(n!==epoch||unit!==board)return;
  const chosen=new Set(tagIds(x?.tags));
- form(agent?'Агент · '+unitName(unit):workspaces[s.kind],[...privateField(x),field(agent?'Имя или позывной в реестре':'Название вкладки','label',x?.label||''),...(staff?[field('Связь с личным составом','staffId',x?.staffId||'','select',[['',x&&!x.staffId?'Без изменения связи':'Без связи'],...staff.map(d=>[d.id,d.name+(d.callsign?' · '+d.callsign:'')])])]:[])],async v=>{
+ form(agent?'Агент · '+unitName(unit):workspaces[s.kind],[...privateField(x),agent?field('Позывной агента','label',x?.label||agents[0],'select',(x?[x.label]:agents).map(a=>[a,a])):field('Название вкладки','label',x?.label||''),...(staff?[field('Связь с личным составом','staffId',x?.staffId||'','select',[['',x&&!x.staffId?'Без изменения связи':'Без связи'],...staff.map(d=>[d.id,d.name+(d.callsign?' · '+d.callsign:'')])])]:[])],async v=>{
  if(v.staffId===(x?.staffId||''))delete v.staffId;
+ if(v.staffId&&!staff.some(d=>d.id===v.staffId&&norm(d.callsign)===norm(v.label)))throw Error('Выберите личное дело с тем же позывным');
  const result=await api(spaceUrl(unit,s.kind),'POST',{action:'folder',adminOnly:v.adminOnly,label:v.label,tags:[...chosen],...(v.staffId===undefined?{}:{staffId:v.staffId}),...(x?{id:x.id,revision:x.revision}:{})});
  if(board===unit)await showChannel(unit,'guide:tab-'+result.id)
  });
- $('#editor').elements.label.maxLength=90;
+ const inputs=$('#editor').elements;
+ if(!agent)inputs.label.maxLength=90;
+ else if(inputs.staffId){
+ const match=()=>{const value=inputs.staffId.value;
+ inputs.staffId.replaceChildren(new Option(x&&!x.staffId?'Без изменения связи':'Без связи',''));
+ for(const d of staff)if(norm(d.callsign)===norm(inputs.label.value))inputs.staffId.add(new Option(d.name+' · '+d.callsign,d.id));
+ inputs.staffId.value=value;if(inputs.staffId.selectedIndex<0)inputs.staffId.selectedIndex=0};
+ inputs.label.addEventListener('change',match);match()
+ }
  const row=document.createElement('div');row.className='wide tagPicker';row.style.gridColumn='1/-1';
  row.innerHTML=(agent?'<p>Имя в реестре видно всему отделу. Ссылка на личное дело видна только при наличии допуска.</p>':'')+'<h3>Теги отдела</h3><div class="chips">'+s.tags.map(t=>tagChip(t,true,chosen.has(t.id))).join('')+'</div>'+(s.tags.length?'':'<p>'+(canCreateTag()?'Создайте первый тег через «Теги отдела».':'Теги ещё не созданы.')+'</p>');
  row.querySelectorAll('[data-tag]').forEach(b=>b.onclick=()=>{const id=b.dataset.tag;if(chosen.has(id))chosen.delete(id);else chosen.add(id);b.setAttribute('aria-pressed',String(chosen.has(id)))});
@@ -1638,7 +1702,7 @@ async function showChannel(key,topic='',page=0,quiet=false){
  if(s)result+=spaceHeader(s);
  if(legacy)result+='<div class="actions">'+btn('К реестру','guide','registry')+'</div>';
  if(overview)result+=aboutPage(d.items);
- else if(!s||s.current)result+=guideContent(d,guide,true);
+ else if(!s||s.current)result+=guideContent(d,guide,s?.kind!=='registry'||trainingEditor());
  if(page||d.more)result+='<div class="actions">'+(page?btn('Назад','channelPage',page-1):'')+(d.more?btn('Далее','channelPage',page+1):'')+'</div>';
  const w=$('#main');if(quiet&&result===aboutStamp&&w.childElementCount)return;
  aboutStamp=result;w.innerHTML=result;
