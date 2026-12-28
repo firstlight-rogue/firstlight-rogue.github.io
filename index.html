@@ -1059,7 +1059,7 @@ const trainingManager=()=>permission.canManage||me.fta;
 const trainingEditor=()=>trainingManager()||archiveLevel()>=4;
 const trainingField=x=>trainingManager()?[field('Только для администраторов и FTA','adminOnly',!!x?.admin_only,'checkbox')]:[];
 const trainingBadge=x=>x?.admin_only?'<span class="privateBadge">Администраторы и FTA</span> ':'';
-const ftaBadge='<span class="tag clearance" data-level="2">FTA</span>';
+const ftaBadge='<span class="tag clearance" data-level="3" title="Агент, занимающийся обучением">FTA</span>';
 function privateField(x){
  return permission.canManage?[field('Только для администраторов','adminOnly',!!x?.admin_only,'checkbox')]:[]
 }
@@ -1120,7 +1120,7 @@ function bindAudience(f){
 }
 async function photoForm(x,title,fields,submit){
  const audience=x?.kind==='lesson'||fields.some(y=>y.name==='message')
- if(audience)fields.splice(fields.findIndex(y=>y.type==='textarea'),0,...(x?.kind==='lesson'?[]:[field('Минимальный допуск','minLevel',x?.min_level||1,'select',optionLevels().filter(([n])=>permission.canManage||Number(n)<=me.clearance))]),field('Также Соло Хантеры','soloAccess',soloEnabled(x),'checkbox'))
+ if(audience)fields.splice(fields.findIndex(y=>y.type==='textarea'),0,...(x?.kind==='lesson'?[]:[field('Минимальный допуск','minLevel',x?.min_level||1,'select',optionLevels().filter(([n])=>permission.canManage||Number(n)<=archiveLevel()))]),field('Также Соло Хантеры','soloAccess',soloEnabled(x),'checkbox'))
  fields=[...(x?.kind==='lesson'?trainingField(x):privateField(x)),...fields];
  const n=epoch,lesson=x?.kind==='lesson',photos=lesson?[...(x.photos||[])]:await fetchPhotos(x);if(n!==epoch)return;
  let loading=false;const clips=Array.from({length:x?.videoCount||0},(_,i)=>i);
@@ -1154,7 +1154,7 @@ async function photoForm(x,title,fields,submit){
 
 const moderate=()=>!!(me.owner||me.admin);
 let discussionItems=[];
-const editsTopic=x=>(me.clearance>=4||(me.clearance===3&&x.mine))&&myUnits().includes(board)&&x.id===thread&&!x.parent;
+const editsTopic=x=>(me.clearance>=4||(archiveLevel()===3&&x.mine))&&myUnits().includes(board)&&x.id===thread&&!x.parent;
 function manageButtons(x){
  if(!moderate()&&editsTopic(x))return btn('Редактировать','postEdit',x.id);
  return moderate()?'<div class="actions">'+btn('Редактировать','postEdit',x.id)+btn('Удалить','channelDelete',x.id,'danger')+'</div>':''
@@ -1540,7 +1540,7 @@ function wipeChannel(){space=null;aboutDraft=null;aboutStamp='';$('#main').hidde
 function refreshAccess(msg){resumeChannel();
  wipeChannel();permission.departments=[];nav();notice(msg);render('home')
 }
-const canPin=()=>moderate()||(me.clearance>=3&&visibleUnits().includes(board));
+const canPin=()=>moderate()||(archiveLevel()>=3&&visibleUnits().includes(board));
 const pinButton=x=>canPin()?btn(x.pinned?'Открепить':'Закрепить','pinItem',x.id):'';
 async function togglePin(id){
  const unit=board,target=thread,guide=target.startsWith('guide:');
@@ -1649,7 +1649,7 @@ async function editDescription(id){
  aboutDraft=el;
  el.innerHTML='<form class="unitWriter">'+(x?.title&&x.title!=='Об отделе'?'<label class="field">Заголовок<input name="title" maxlength="140" value="'+esc(x.title)+'"></label>':'')+'<label class="field">Текст описания<textarea name="message" rows="12"></textarea></label><div class="thumbs"></div><small>До пяти изображений. Нажмите «Вставить», чтобы поместить фото в текст. Остальные появятся под ним.</small><div class="actions"><input type="file" accept="image/jpeg,image/png,image/webp" multiple hidden><button type="button" class="pick">Добавить фото</button><button type="submit" class="primary">Сохранить</button><button type="button" class="discard">Отмена</button></div><p role="alert"></p></form>';
  const f=el.querySelector('form'),area=f.elements.message,pick=f.querySelector('.pick'),file=f.querySelector('[type=file]'),save=f.querySelector('[type=submit]'),err=f.querySelector('[role=alert]');
- f.insertAdjacentHTML('afterbegin','<label class="field">Минимальный допуск<select name="minLevel">'+optionLevels().filter(([n])=>permission.canManage||Number(n)<=me.clearance).map(([n,label])=>'<option value="'+n+'" '+(Number(n)===(x?.min_level||1)?'selected':'')+'>'+label+'</option>').join('')+'</select></label><label class="adminOption"><input type="checkbox" name="soloAccess" '+(soloEnabled(x)?'checked':'')+'> Также Соло Хантеры</label>');
+ f.insertAdjacentHTML('afterbegin','<label class="field">Минимальный допуск<select name="minLevel">'+optionLevels().filter(([n])=>permission.canManage||Number(n)<=archiveLevel()).map(([n,label])=>'<option value="'+n+'" '+(Number(n)===(x?.min_level||1)?'selected':'')+'>'+label+'</option>').join('')+'</select></label><label class="adminOption"><input type="checkbox" name="soloAccess" '+(soloEnabled(x)?'checked':'')+'> Также Соло Хантеры</label>');
  if(permission.canManage)f.insertAdjacentHTML('afterbegin','<label class="adminOption"><input type="checkbox" name="adminOnly" '+(x?.admin_only?'checked':'')+'> Только для администраторов</label>');
  bindAudience(f);area.value=x?.message||'';addEditor(area);
  function thumbs(){
@@ -1728,7 +1728,7 @@ async function checkChannel(){
  try{
  const latest=await api('me');
  if(n!==epoch||tab!=='channels')return;
- if(latest.guest||latest.me.id!==me.id||JSON.stringify(latest.departments)!==JSON.stringify(myUnits())||latest.me.admin!==me.admin||latest.me.clearance!==me.clearance){
+ if(latest.guest||latest.me.id!==me.id||JSON.stringify(latest.departments)!==JSON.stringify(myUnits())||latest.me.admin!==me.admin||latest.me.fta!==me.fta||latest.me.clearance!==me.clearance){
  wipeChannel();resumeChannel();refreshIdentity();return}
  connected();resumeChannel();if(!aboutDraft&&!$('#dialog').open&&board)await showChannel(board,thread,part,true)
  }catch(e){if(epoch===n){if(e.network||e.known||e.status>=500)suspendChannel();else{resumeChannel();refreshAccess('Доступ к каналам не подтверждён')}}}finally{channelPending=false;if(n!==epoch&&!document.hidden&&tab==='channels'&&$('#dialog').style.visibility==='hidden')setTimeout(checkChannel,100)}
@@ -1845,7 +1845,7 @@ if(method!=='GET'&&!path.startsWith('channels/'))version++;
 if(path==='me'&&version===-1)version=j.version;
 return j
 }finally{busy--}};
-const archiveLevel=()=>me.owner?5:me.clearance;const role=n=>n?'О'+n:'ОЖИДАНИЕ';const fmt=x=>x?new Date(x).toLocaleString('ru-RU'):'—';const badge=n=>[1,2,3,4,5].includes(Number(n))?'<span class="tag clearance" data-level="'+Number(n)+'">'+role(Number(n))+'</span>':'<span class="tag">'+role(n)+'</span>';const btn=(label,action,id='',className='')=>'<button class="'+className+'" data-act="'+action+'" data-id="'+esc(id)+'">'+label+'</button>';const empty=(title,desc)=>'<div class="empty"><div class="symbol" aria-hidden="true">?</div><h3>'+title+'</h3><p>'+desc+'</p></div>';
+const archiveLevel=()=>me.owner?5:me.fta?Math.max(3,me.clearance):me.clearance;const role=n=>n?'О'+n:'ОЖИДАНИЕ';const fmt=x=>x?new Date(x).toLocaleString('ru-RU'):'—';const badge=n=>[1,2,3,4,5].includes(Number(n))?'<span class="tag clearance" data-level="'+Number(n)+'">'+role(Number(n))+'</span>':'<span class="tag">'+role(n)+'</span>';const btn=(label,action,id='',className='')=>'<button class="'+className+'" data-act="'+action+'" data-id="'+esc(id)+'">'+label+'</button>';const empty=(title,desc)=>'<div class="empty"><div class="symbol" aria-hidden="true">?</div><h3>'+title+'</h3><p>'+desc+'</p></div>';
  function notice(msg){let n=$('#notice');n.textContent=msg;n.hidden=false;setTimeout(()=>n.hidden=true,4500)}
  function sectionIcon(k){
  
@@ -1860,7 +1860,17 @@ const archiveLevel=()=>me.owner?5:me.clearance;const role=n=>n?'О'+n:'ОЖИД�
  }[k];
  return '<svg class="sectionGlyph" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>'
 }
-function accountBadge(x){return x.fta?ftaBadge:x.solo?'<span class="tag clearance" data-level="1" title="Соло Хантер">СХ</span>':badge(x.clearance)}function nav(){let links=['home',...(visibleUnits().length?['channels']:[]),...(archiveLevel()>=2?['staff','subject']:[]),...(archiveLevel()>=1?['lessons']:[]),...(permission.canLogs?['logs']:[]),...(permission.canManage||me.clearance===5?['members']:[])];$('#nav').innerHTML=links.map(k=>'<button data-nav="'+k+'" class="'+(tab===k?'active':'')+'"><span>'+sectionIcon(k)+'</span>'+labels[k]+'</button>').join('');$('#identity').innerHTML=(me.clearance?accountBadge(me):'<span class="tag">Ожидание</span>')+'<strong>'+'Агент '+esc(me.alias)+'</strong>';}
+function bindTraining(locked){
+ const f=document.querySelector('#editor').elements,box=f.fta,label=box.closest('label');
+ label.title='Агент, занимающийся обучением';box.title=label.title;
+ label.querySelector('span').textContent='FTA ⓘ';
+ const tip=document.createElement('small');tip.textContent=label.title;tip.id='trainingTip';label.append(tip);box.setAttribute('aria-describedby',tip.id);
+ function sync(){const blocked=['solo','0'].includes(f.clearance.value)||f.admin?.checked;
+ box.disabled=!!(locked||blocked);if(blocked)box.checked=false;
+ tip.textContent=blocked?'FTA доступна сотрудникам с О1–О5':label.title}
+ f.clearance.addEventListener('change',sync);f.admin?.addEventListener('change',sync);sync()
+}
+function accountBadge(x){return x.fta?ftaBadge+' '+badge(x.clearance):x.solo?'<span class="tag clearance" data-level="1" title="Соло Хантер">СХ</span>':badge(x.clearance)}function nav(){let links=['home',...(visibleUnits().length?['channels']:[]),...(archiveLevel()>=2?['staff','subject']:[]),...(archiveLevel()>=1?['lessons']:[]),...(permission.canLogs?['logs']:[]),...(permission.canManage||me.clearance===5?['members']:[])];$('#nav').innerHTML=links.map(k=>'<button data-nav="'+k+'" class="'+(tab===k?'active':'')+'"><span>'+sectionIcon(k)+'</span>'+labels[k]+'</button>').join('');$('#identity').innerHTML=(me.clearance?accountBadge(me):'<span class="tag">Ожидание</span>')+'<strong>'+'Агент '+esc(me.alias)+'</strong>';}
  function head(title,subtitle,actions=''){return '<div class="headline"><div><h1>'+title+'</h1>'+(subtitle?'<p>'+subtitle+'</p>':'')+'</div>'+(actions?'<div class="actions">'+actions+'</div>':'')+'</div>'}
  function field(label,name,value='',type='text',opts){return {label,name,value,type,opts}};const optionLevels=(min=1)=>Array.from({length:Math.max(0,archiveLevel()-min+1)},(_,i)=>[String(i+min),'О'+(i+min)]);
  const themePresets={light:['Светлая',[238,243,249]],blue:['Темная',[1,38,58]],gray:['Серая',[48,51,56]],custom:['Своя',[26,53,78]]};
@@ -1957,7 +1967,7 @@ function badges(ids){
  const selected=new Set(tagIds(ids));if(!selected.size)return '';
  return '<span class="chips">'+tagCatalog.filter(t=>selected.has(t.id)).map(t=>tagChip(t)).join('')+'</span>'
 }
-const canCreateTag=()=>permission.canManage||me.clearance>=4;
+const canCreateTag=()=>permission.canManage||me.fta||me.clearance>=4;
 function mountPalette(f){
  const input=f.elements.color,name=f.elements.label;
  const box=document.createElement('section');box.className='palette';
@@ -2429,8 +2439,8 @@ case 'block':case 'memberDelete':{const r=rows.find(x=>x.id===id);if(!r||r.owner
 case 'reissue':{const r=rows.find(x=>x.id===id);if(confirm('Заменить приглашение для '+r.alias+'? Старая ссылка перестанет действовать.')){const z=await api('members/'+id,'POST',{action:'reissue',confirm:r.alias});prompt('Передайте личную ссылку только участнику','https://80.242.61.220/#join='+z.key)}break}case 'grantLevel':{
  const player=rows.find(x=>x.id===id);
  if(!player||tab!=='members'||me.clearance!==5||permission.canManage)break;
- form('Допуск · '+player.alias+(player.requestedLevel?' · Заявка на О'+Number(player.requestedLevel):''),[field('Уровень допуска','clearance',player.clearance||(player.requestedLevel<=4&&player.requestedLevel)||1,'select',[['fta','FTA'],...[1,2,3,4].map(n=>[String(n),'О'+n])])],async v=>{await api('members/'+id,'PATCH',{clearance:v.clearance});await render('members')});break}
- case 'memberEdit':{let r=rows.find(x=>x.id===id);form('Участник · '+r.alias+(!r.clearance&&r.requestedLevel?' · Заявка на О'+Number(r.requestedLevel):''),[field('Позывной для входа','alias',r.alias),field('Уровень допуска','clearance',r.fta?'fta':r.solo?'solo':r.clearance,'select',[['0','Ожидает допуска'],['fta','FTA'],['solo','Соло Хантер'],...Array.from({length:5},(_,i)=>[String(i+1),'О'+(i+1)])]),...(me.owner?[field('Администратор','admin',r.admin,'checkbox')]:[])],async v=>{v.fta=v.clearance==='fta';if(v.fta)v.clearance='3';v.solo=v.clearance==='solo';if(v.solo)v.clearance='1';await api('members/'+id,'PATCH',v);await render('members')});break;}case 'profile':form('Настройки',[field('Позывной для входа','alias',me.alias),field('Имя пользователя Discord','discord',me.discord||''),...(me.owner?[field('Отображаемый допуск','displayLevel',String(me.clearance),'select',optionLevels())]:[])],async v=>{try{if(v.discord||me.discord){v.discord=discordName(v.discord);if(!v.discord)throw Error(discordError);if(v.discord==='chizzi.'&&me.discord!==v.discord)throw Error(reservedDiscord)}await api('me','PATCH',v);await init()}catch(err){if(!/изменились|конфликт/i.test(err.message))alert(err.message);throw err}});break;case 'refresh':refreshIdentity();break;case 'cancel':$('#dialog').close();break;}}catch(e){notice(e.message)}});
+ form('Допуск · '+player.alias+(player.requestedLevel?' · Заявка на О'+Number(player.requestedLevel):''),[field('Уровень допуска','clearance',player.clearance||(player.requestedLevel<=4&&player.requestedLevel)||1,'select',[1,2,3,4].map(n=>[String(n),'О'+n])),field('FTA','fta',!!player.fta,'checkbox')],async v=>{await api('members/'+id,'PATCH',{clearance:v.clearance,fta:!!player.fta||v.fta});await render('members')});bindTraining(!!player.fta);break}
+ case 'memberEdit':{let r=rows.find(x=>x.id===id);form('Участник · '+r.alias+(!r.clearance&&r.requestedLevel?' · Заявка на О'+Number(r.requestedLevel):''),[field('Позывной для входа','alias',r.alias),field('Уровень допуска','clearance',r.solo?'solo':r.clearance,'select',[['0','Ожидает допуска'],['solo','Соло Хантер'],...Array.from({length:5},(_,i)=>[String(i+1),'О'+(i+1)])]),field('FTA','fta',!!r.fta,'checkbox'),...(me.owner?[field('Администратор','admin',r.admin,'checkbox')]:[])],async v=>{v.solo=v.clearance==='solo';if(v.solo)v.clearance='1';await api('members/'+id,'PATCH',v);await render('members')});bindTraining(false);break;}case 'profile':form('Настройки',[field('Позывной для входа','alias',me.alias),field('Имя пользователя Discord','discord',me.discord||''),...(me.owner?[field('Отображаемый допуск','displayLevel',String(me.clearance),'select',optionLevels())]:[])],async v=>{try{if(v.discord||me.discord){v.discord=discordName(v.discord);if(!v.discord)throw Error(discordError);if(v.discord==='chizzi.'&&me.discord!==v.discord)throw Error(reservedDiscord)}await api('me','PATCH',v);await init()}catch(err){if(!/изменились|конфликт/i.test(err.message))alert(err.message);throw err}});break;case 'refresh':refreshIdentity();break;case 'cancel':$('#dialog').close();break;}}catch(e){notice(e.message)}});
  
 function accountButtons(){
  if(permission.invited)return '<div class="panel" style="margin-bottom:20px"><h3>Закрепите позывной</h3><p>Установите пароль для входа с других устройств. Ссылка приглашения перестанет действовать.</p><button class="primary" data-account="bind">Установить пароль</button></div>';
@@ -2547,7 +2557,7 @@ async function init(){const epoch=authEpoch;try{
 if(tab==='channels'||busy||!me||document.hidden||!me.id||$('#shell').hidden)return;
 const prev=version;
 try{const next=await api('me');if(tab==='channels'||busy||prev!==version||document.querySelector('dialog[open]'))return;
-connected();if(JSON.stringify(next.departments)!==JSON.stringify(myUnits())||next.guest||next.me.clearance!==me.clearance||next.me.id!==me.id||next.me.admin!==me.admin||next.me.alias!==me.alias)return refreshIdentity();
+connected();if(JSON.stringify(next.departments)!==JSON.stringify(myUnits())||next.guest||next.me.fta!==me.fta||next.me.clearance!==me.clearance||next.me.id!==me.id||next.me.admin!==me.admin||next.me.alias!==me.alias)return refreshIdentity();
 if(next.version===version||document.querySelector('dialog[open]'))return;
 version=next.version;me=next.me;permission=next;
 const search=document.querySelector('#search');const q=search?.value;
