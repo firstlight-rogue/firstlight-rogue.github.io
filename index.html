@@ -1165,8 +1165,15 @@ function linkedText(value){
 const richTags={'**':'strong','*':'em','__':'u','~~':'s','||':'spoiler','`':'code'};
 function inlineText(value,short=false){
  const stack=[{html:'',key:''}];
- for(const match of value.matchAll(/https?:\/\/[^\s<>"'|*`~]+|\\[\\*~_|`]|\*\*|__|~~|\|\||[*`]|[^hH*~_|`\\]+|[\s\S]/gi)){
+ for(const match of value.matchAll(/https?:\/\/[^\s<>"'|*`~]+|\\[\\*~_|`]|\*\*\*|\*\*|__|~~|\|\||[*`]|[^hH*~_|`\\]+|[\s\S]/gi)){
  let token=match[0],top=stack[stack.length-1];
+ if(token==='***'&&top.key!==String.fromCharCode(96)){
+ if(!(top.key==='*'&&stack.at(-2)?.key==='**')&&value.indexOf('***',match.index+3)<0){top.html+='***';continue}
+ if(top.key==='*'&&stack.at(-2)?.key==='**'){
+ stack.pop();const outer=stack.pop();stack[stack.length-1].html+='<strong>'+outer.html+'<em>'+top.html+'</em></strong>'
+ }else if(stack.length<9){stack.push({html:'',key:'**'},{html:'',key:'*'})}
+ continue
+ }
  if(top.key==='`'&&token!=='`'){top.html+=esc(token);continue}
  if(token.startsWith('\\')&&token.length===2){top.html+=esc(token.slice(1));continue}
  if(/^https?:\/\//i.test(token)){
@@ -1286,7 +1293,7 @@ function inlineMediaTools(area,photos,draw){
  box.innerHTML='<div class="actions"><button type="button">＋ Фото в текст</button><button type="button">Фото по ссылке</button><button type="button">Видео по ссылке</button></div><input hidden type="file" accept="image/jpeg,image/png,image/webp"><div class="mediaAddress" hidden><label class="field"><span></span><input type="text" inputmode="url" autocomplete="off" placeholder="https://…" maxlength="2048"></label><button type="button">Вставить</button></div><small role="status"></small>';
  const [fileBtn,imgBtn,videoBtn,send]=box.querySelectorAll('button'),file=box.querySelector('[type=file]'),line=box.querySelector('.mediaAddress'),url=line.querySelector('input'),status=box.lastChild;
  area.closest('.richEditor').insertBefore(box,area.closest('.sizeText')||area);
- area.renderMedia=()=>mediaText(area.value,photos.length,i=>'<img class="inlinePreview" alt="Фото '+(i+1)+'" src="'+photoURL(photos[i])+'">');
+ area.renderMedia=()=>mediaText(area.form?.elements?.namedItem("category")?lectureText(area.value):area.value,photos.length,i=>'<img class="inlinePreview" alt="Фото '+(i+1)+'" src="'+photoURL(photos[i])+'">');
  let video=false;
  function toggle(isVideo){
  video=isVideo;line.hidden=false;url.value='';status.textContent='';
@@ -1316,8 +1323,20 @@ function inlineMediaTools(area,photos,draw){
  };
  url.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();send.click()}}
 }
+function lectureText(value){
+ const lines=String(value||'').replace(/\r\n?/g,'\n').split('\n');
+ let block=false,bold=false;
+ return lines.map(line=>{
+ if(/^\x60{3}\s*$/.test(line)){block=!block;return line}
+ if(block||!line.trim())return line;
+ const marks=line.match(/\\.|\x60[^\x60]*\x60|\*\*/g)||[];
+ const start=bold;
+ if(marks.filter(x=>x==='**').length%2)bold=!bold;
+ return ((start?'**':'')+line+(bold?'**':'')).replace(/(?<!\\)\*{4}/g,'').trimEnd()
+ }).join('\n')
+}
 function lessonMedia(l){
- return mediaText(l.body,l.photos.length,i=>'<button type="button" class="unitShot" data-act="lessonPhoto" data-id="'+i+'"><img alt="Фото '+(i+1)+'" src="'+photoURL(l.photos[i])+'"></button>',true)
+ return mediaText(lectureText(l.body),l.photos.length,i=>'<button type="button" class="unitShot" data-act="lessonPhoto" data-id="'+i+'"><img alt="Фото '+(i+1)+'" src="'+photoURL(l.photos[i])+'"></button>',true)
 }
 
 const boundSize=(n,lo,hi)=>Math.min(hi,Math.max(lo,n));
