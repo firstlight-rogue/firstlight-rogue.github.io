@@ -890,7 +890,7 @@ function clipPicker(x,clips){
 }
 
 const photoButton=x=>(x.videoCount?btn('Видео · '+x.videoCount,'videos',x.id):'')+(x.photoCount?btn('Фото · '+x.photoCount,'photos',x.id):'');
-const photoURL=s=>'data:image/jpeg;base64,'+s;
+const photoURL=s=>'data:image/'+(String(s).startsWith('iVBORw0KGgo')?'png':'jpeg')+';base64,'+s;
 function stripJPEG(s){
  const b=atob(s);let i=2,out=b.slice(0,2);
  while(i<b.length-3&&b.charCodeAt(i)===255){
@@ -910,9 +910,19 @@ async function resizePhoto(file,avatar=false){
  const w=image.naturalWidth,h=image.naturalHeight;
  if(!w||!h||w*h>50000000)throw Error('Размер изображения превышает 50 Мп');
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
- for(const [size,q] of [[1600,.84],[1400,.74],[1080,.72],[880,.65],[640,.58],[480,.48]]){
+ for(const [size,q] of [[1600,.84],[1400,.74],[1080,.72],[880,.65],[640,.58],[480,.48],[320,.44],[200,.42],[160,.4]]){
  let scale=Math.min(1,(avatar?Math.min(size,420):size)/Math.max(w,h));canvas.width=Math.max(1,Math.round(w*scale));canvas.height=Math.max(1,Math.round(h*scale));
- ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+ ctx.drawImage(image,0,0,canvas.width,canvas.height);
+ if(file.type!=='image/jpeg'){
+ const pixels=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+ let alpha=false;
+ for(let i=3;i<pixels.length;i+=4)if(pixels[i]!==255){alpha=true;break}
+ if(alpha){
+ const png=canvas.toDataURL('image/png').split(',')[1];
+ if(png&&png.length<=240000)return png;
+ continue
+ }
+ }
  const data=canvas.toDataURL('image/jpeg',q).split(',')[1];
  if(data&&data.length<=240000)return stripJPEG(data)
  }
