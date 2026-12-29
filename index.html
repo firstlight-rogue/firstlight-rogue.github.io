@@ -852,6 +852,19 @@ html body .richInk,html body .richInk :is(strong,em,u,s,a){color:var(--ink)!impo
 .trainRow progress{display:block;width:100%;height:8px;margin-top:8px;accent-color:var(--accent)}
 #trainFind{max-width:100%;width:320px}
 @media(max-width:850px){.trainStep,.trainBar,.trainRow{grid-template-columns:1fr;gap:10px}}
+@media(min-width:1120px){
+ #main .detail.staffDetail{grid-template-columns:minmax(0,1.52fr) minmax(350px,1fr)}
+ #main .staffDetail .fileBody dl{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+.medPanel section{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.medPanel h3{margin:0 0 12px}
+.medPanel dl{margin:0 0 16px}
+.medPanel dt{font-size:.92em;opacity:.82;margin-top:12px}
+.medPanel dd{margin:3px 0 0;font:600 clamp(13px,1vw,16px)/1.5 var(--mono);overflow-wrap:anywhere}
+.medEntry{grid-column:1/-1;display:flex;align-items:end;gap:8px;flex-wrap:wrap}
+.medEntry label{flex:1 1 310px;min-width:0}
+.medEntry input{font-family:var(--mono);font-size:14px}
+.medEntry button{font-size:.88em}
 </style></head><body><div class="gate panel" id="gate"><span class="heroMark" aria-hidden="true"></span><h1>Защищённый терминал</h1><div id="entryTabs" role="group" aria-label="Доступ к архиву"><button type="button" data-account="login">Вход</button><button type="button" data-account="register">Регистрация</button></div><div id="entryBody"></div><button id="entryOwner" data-account="activate" hidden>Привязать владельца</button><div id="diagnosis" hidden><p id="gateMessage" role="alert"></p><div class="actions"><button id="recheck">Повторить подключение</button><button id="clearSession" hidden>Забыть сеанс в этой вкладке</button></div><p><button type="button" id="checkRoutes">Проверить сервер</button></p><div id="routeReport" role="status" style="white-space:pre-line;overflow-wrap:anywhere"></div></div></div><div id="shell" class="shell" hidden><aside><div class="brand"><div class="mark" aria-hidden="true"></div><div><strong>FirstLight</strong><small>База данных</small></div></div><nav id="nav"></nav></aside><div class="workspace"><header class="agentBar"><div id="identity"></div><button class="gear" type="button" aria-label="Настройки профиля" title="Настройки" data-act="profile"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2h4l.6 2.5 2 .9 2.3-1.2 2.8 3-1.3 2.3.8 2 2.3.6v3.7l-2.6.6-1 2 1.1 2.2-2.8 2.8-2.3-1.3-2 .8-.6 2.5H10l-.6-2.5-2-.9-2.3 1.3-2.8-2.9 1.3-2.3-.8-2L.5 15v-3.7l2.6-.6 1-2L3 6.5l2.8-2.8 2.3 1.4 1.4-.7Z" transform="translate(1 0) scale(.9 .86)"/><circle cx="12" cy="12" r="3.5"/></svg></button></header><main class="main" id="main"></main></div></div><dialog id="dialog"><div class="sectionhead"><h2 id="modalTitle"></h2><button data-act="cancel">×</button></div><form id="editor"><div class="formfields" id="formFields"></div><div class="actions" id="editorActions"><button class="primary" id="save" form="editor" type="submit">Сохранить</button></div></form><div class="actions" id="profileActions" hidden><button data-act="refresh">Обновить</button><button id="leave">Выйти</button><button id="ownerLogin" data-account="activate" hidden>Привязать владельца</button></div></dialog><div id="notice" role="status" hidden></div><dialog id="accountBox" style="max-width:460px"><form id="accountForm"><h2 id="accountTitle"></h2><p id="accountHint"></p>
 <label class="field" id="codeField" hidden>Одноразовый код<input id="ownerCode" type="password" maxlength="64" autocomplete="off" spellcheck="false"></label><label class="field" id="aliasField">Позывной<input id="accountAlias" autocomplete="username" required maxlength="60"></label>
 <label class="field" id="requestField" hidden>Запрашиваемый допуск<select id="requestedLevel" disabled required><option value="">Выберите уровень</option><option value="1">О1</option><option value="2">О2</option><option value="3">О3</option><option value="4">О4</option><option value="5">О5</option></select></label><label class="field" id="discordField" hidden>Имя пользователя Discord (обязательно)<input id="accountDiscord" placeholder="chizzi." autocapitalize="none" autocomplete="off" spellcheck="false" disabled><small class="discordHint">Пример: chizzi. Введите своё имя. Контакт виден вам, владельцу и администраторам.</small></label>
@@ -1881,7 +1894,7 @@ function bindTraining(locked){
  tip.textContent=blocked?'FTA доступна сотрудникам с О1–О5':label.title}
  f.clearance.addEventListener('change',sync);f.admin?.addEventListener('change',sync);sync()
 }
-function accountBadge(x){return x.fta?ftaBadge+' '+badge(x.clearance):x.solo?'<span class="tag">Гость</span>':badge(x.clearance)}function nav(){let links=['home',...(visibleUnits().length?['channels']:[]),...(archiveLevel()>=2?['staff','subject']:ownStaffOnly()?['staff']:[]),...(archiveLevel()>=1?['lessons']:[]),...(mayTrain()?['training']:[]),...(permission.canLogs?['logs']:[]),...(permission.canManage||me.clearance===5?['members']:[])];$('#nav').innerHTML=links.map(k=>'<button data-nav="'+k+'" class="'+(tab===k?'active':'')+'"><span>'+sectionIcon(k)+'</span>'+labels[k]+'</button>').join('');$('#identity').innerHTML=(me.clearance?accountBadge(me):'<span class="tag">Ожидание</span>')+'<strong>'+'Агент '+esc(me.alias)+'</strong>';}
+function accountBadge(x){return x.fta?ftaBadge+' '+badge(x.clearance):x.solo?'<span class="tag">Гость</span>':badge(x.clearance)}function nav(){let links=['home',...(visibleUnits().length?['channels']:[]),...(archiveLevel()>=2?['staff','subject']:ownStaffOnly()||permission.canChangeMedical?['staff']:[]),...(archiveLevel()>=1?['lessons']:[]),...(mayTrain()?['training']:[]),...(permission.canLogs?['logs']:[]),...(permission.canManage||me.clearance===5?['members']:[])];$('#nav').innerHTML=links.map(k=>'<button data-nav="'+k+'" class="'+(tab===k?'active':'')+'"><span>'+sectionIcon(k)+'</span>'+labels[k]+'</button>').join('');$('#identity').innerHTML=(me.clearance?accountBadge(me):'<span class="tag">Ожидание</span>')+'<strong>'+'Агент '+esc(me.alias)+'</strong>';}
  function head(title,subtitle,actions=''){return '<div class="headline"><div><h1>'+title+'</h1>'+(subtitle?'<p>'+subtitle+'</p>':'')+'</div>'+(actions?'<div class="actions">'+actions+'</div>':'')+'</div>'}
  function field(label,name,value='',type='text',opts){return {label,name,value,type,opts}};const optionLevels=(min=1)=>Array.from({length:Math.max(0,archiveLevel()-min+1)},(_,i)=>[String(i+min),'О'+(i+min)]);
  const themePresets={light:['Светлая',[238,243,249]],blue:['Темная',[1,38,58]],gray:['Серая',[48,51,56]],custom:['Своя',[26,53,78]]};
@@ -2175,8 +2188,8 @@ function showRegistry(t){
  function matches(control,value){return !control.value||(control.value==='none'?!value:control.value==='v:'+groupKey(value))}
  function filter(){
  const term=q.value.trim().toLowerCase();
- const found=rows.filter(d=>(!subject||matches(group,d.groupName)&&matches(type,d.creature))&&[d.name,d.callsign,subject?'':staffDirection(d),d.status,d.groupName,d.creature,d.staffType,subject?'':staffNames(d).join(' ')].join(' ').toLowerCase().includes(term));
- list.innerHTML=found.length?(subject?grouped(found):found.map(miniProfile).join('')):empty('Дела не найдены',subject?'Измените запрос или выберите «Все группы» и «Все типы».':'Создайте первое дело или измените поиск.');
+ const found=rows.filter(d=>d.onlyMedical?(d.callsign||'Без позывного').toLowerCase().includes(term):(!subject||matches(group,d.groupName)&&matches(type,d.creature))&&[d.name,d.callsign,subject?'':staffDirection(d),d.status,d.groupName,d.creature,d.staffType,subject?'':staffNames(d).join(' ')].join(' ').toLowerCase().includes(term));
+ list.innerHTML=found.length?(subject?grouped(found):found.map(d=>d.onlyMedical?privateMedicalCard(d):miniProfile(d)).join('')):empty('Дела не найдены',subject?'Измените запрос или выберите «Все группы» и «Все типы».':'Создайте первое дело или измените поиск.');
  observeImages(list);$('#count').textContent=subject?found.length+' из '+rows.length:found.length+' записей';
  if(subject){catalog.query=q.value;catalog.group=group.value;catalog.type=type.value}
  }
@@ -2337,8 +2350,8 @@ async function trainingPage(w){
 }
 async function render(t){closeGallery();if(tab==='channels'){if(aboutDraft&&!confirm('Выйти без сохранения описания?'))return;wipeChannel()}tab=t;resumeChannel();detail=null;nav();const w=$('#main');w.innerHTML=head(labels[t], 'Загрузка…');try{
  if(t==='training')return await trainingPage(w);if(t==='channels')return showChannel(visibleUnits()[0]);
- if(t==='home'){w.innerHTML=head('Оперативный терминал','')+'<section class="hero"><div class="heroMark" aria-hidden="true"></div><div><h2>Добро пожаловать, '+esc(me.alias)+'</h2><p><strong>Первый Свет (FirstLight)</strong> — секретная правительственная программа США, занимающаяся выявлением, расследованием и устранением сверхъестественной угрозы, скрывая её существование от широкой общественности.</p></div></section>'+accountButtons()+(visibleUnits().length?'<section class="panel unitTabs"><h2>Каналы отделов</h2><div class="actions">'+visibleUnits().map(k=>btn(unitName(k),'switchUnit',k)).join('')+'</div></section>':'')+(!me.id?'':me.clearance===0&&!permission.canManage&&!visibleUnits().length?empty('Доступ ожидает подтверждения','Владелец или администратор назначит вам допуск.'):'<div class="cards">'+['staff','subject','lessons','training','logs','members'].filter(k=>k==='training'?mayTrain():k==='logs'?permission.canLogs:k==='members'?(permission.canManage||me.clearance===5):k==='lessons'?archiveLevel()>=1:archiveLevel()>=2||(k==='staff'&&ownStaffOnly())).map(k=>'<button class="module" data-nav="'+k+'"><span class="moduleIcon">'+sectionIcon(k)+'</span><h3>'+labels[k]+'</h3><p>'+({staff:'Личные дела и сведения об оперативниках',subject:'Аномальные существа и лица интереса',training:'Учебные планы, занятия и экзамены',lessons:'Лекции, регламенты и инструкции',logs:'История архива',members:permission.canManage?'Назначение допусков и администраторов':'Назначение допусков О1–О4'}[k])+'</p><small>ОТКРЫТЬ РАЗДЕЛ</small></button>').join('')+'</div>');return;}
- if(t==='staff'||t==='subject'){[rows,tagCatalog,savedOptions]=await Promise.all([api('dossiers?kind='+t),ownStaffOnly()?[]:api('tags'),t==='subject'&&archiveLevel()>=3?api('options'):[]]);w.innerHTML=head(labels[t],t==='staff'?(ownStaffOnly()?'Доступны только созданные вами дела':'Реестр сотрудников и оперативников'):'Досье на аномальные существа и лица интереса',(canCreateTag()?btn('Теги','tagManager'):'')+((t==='staff'||archiveLevel()>=3)?btn('+ Новое дело','new','','primary'):''))+'<div class="search"><input id="filter" placeholder="'+(t==='subject'?'Поиск по имени или позывному…':'Поиск по имени, позывному, направлению…')+'">'+(t==='subject'?filters():'')+'<span id="count"></span></div><div class="records" id="list" tabindex="0" role="region" aria-label="Карточки реестра"></div>';showRegistry(t);return;}
+ if(t==='home'){w.innerHTML=head('Оперативный терминал','')+'<section class="hero"><div class="heroMark" aria-hidden="true"></div><div><h2>Добро пожаловать, '+esc(me.alias)+'</h2><p><strong>Первый Свет (FirstLight)</strong> — секретная правительственная программа США, занимающаяся выявлением, расследованием и устранением сверхъестественной угрозы, скрывая её существование от широкой общественности.</p></div></section>'+accountButtons()+(visibleUnits().length?'<section class="panel unitTabs"><h2>Каналы отделов</h2><div class="actions">'+visibleUnits().map(k=>btn(unitName(k),'switchUnit',k)).join('')+'</div></section>':'')+(!me.id?'':me.clearance===0&&!permission.canManage&&!visibleUnits().length?empty('Доступ ожидает подтверждения','Владелец или администратор назначит вам допуск.'):'<div class="cards">'+['staff','subject','lessons','training','logs','members'].filter(k=>k==='training'?mayTrain():k==='logs'?permission.canLogs:k==='members'?(permission.canManage||me.clearance===5):k==='lessons'?archiveLevel()>=1:archiveLevel()>=2||(k==='staff'&&(ownStaffOnly()||permission.canChangeMedical))).map(k=>'<button class="module" data-nav="'+k+'"><span class="moduleIcon">'+sectionIcon(k)+'</span><h3>'+labels[k]+'</h3><p>'+({staff:'Личные дела и сведения об оперативниках',subject:'Аномальные существа и лица интереса',training:'Учебные планы, занятия и экзамены',lessons:'Лекции, регламенты и инструкции',logs:'История архива',members:permission.canManage?'Назначение допусков и администраторов':'Назначение допусков О1–О4'}[k])+'</p><small>ОТКРЫТЬ РАЗДЕЛ</small></button>').join('')+'</div>');return;}
+ if(t==='staff'||t==='subject'){const medOnly=t==='staff'&&permission.canChangeMedical&&archiveLevel()<2;[rows,tagCatalog,savedOptions]=await Promise.all([medOnly?[]:api('dossiers?kind='+t),medOnly||ownStaffOnly()?[]:api('tags'),t==='subject'&&archiveLevel()>=3?api('options'):[]]);if(t==='staff'&&permission.canChangeMedical){const extra=await api('medical');if(tab!==t)return;rows=rows.concat(extra.map(x=>({...x,onlyMedical:true}))) }w.innerHTML=head(labels[t],t==='staff'?(ownStaffOnly()?'Доступны только созданные вами дела':'Реестр сотрудников и оперативников'):'Досье на аномальные существа и лица интереса',(!medOnly&&canCreateTag()?btn('Теги','tagManager'):'')+(!medOnly&&(t==='staff'||archiveLevel()>=3)?btn('+ Новое дело','new','','primary'):''))+'<div class="search"><input id="filter" placeholder="'+(t==='subject'?'Поиск по имени или позывному…':'Поиск по имени, позывному, направлению…')+'">'+(t==='subject'?filters():'')+'<span id="count"></span></div><div class="records" id="list" tabindex="0" role="region" aria-label="Карточки реестра"></div>';showRegistry(t);return;}
  if(t==='lessons'){
  const catalog=await api('lessons?catalog=1');if(tab!==t)return;
  rows=catalog.items;privateCourses=catalog.privateGroups||[];
@@ -2368,6 +2381,53 @@ function openReport(id){
  document.body.append(dialog);if(dialog.querySelector('form'))showInput(dialog);else dialog.showModal();observeImages(dialog)
 }
 
+const medicalTypes=[
+ ['dna','ДНК','EVID-',4,4,'0123456789ABCDEF'],
+ ['fp','Отпечатки','FP-',3,4,'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'],
+ ['blood','Кровь','',8,3,'ACGT']
+];
+const medicalFields=['Оригинальные данные','Данные для легенды'].flatMap((group,i)=>medicalTypes.map(([key,label,prefix,count,width,alphabet])=>({
+ group,label,name:key+i,prefix,count,width,alphabet,pattern:prefix+'['+alphabet+']{'+width+'}(-['+alphabet+']{'+width+'}){'+(count-1)+'}'
+})));
+function medicalPanel(d){
+ return '<section class="panel medPanel"><h2>Медицинские данные</h2>'+[0,3].map(i=>'<section><h3>'+medicalFields[i].group+'</h3><dl>'+medicalFields.slice(i,i+3).map(f=>'<dt>'+f.label+'</dt><dd>'+esc(d.medical?.[f.name]||'—')+'</dd>').join('')+'</dl></section>').join('')+(d.canChangeMedical?btn('Изменить данные','medicalEdit',d.id):'')+'</section>'
+}
+function medicalEditor(d){
+ if(!d.canChangeMedical)return;
+ form('Медицинские данные',medicalFields.map(f=>field(f.label,f.name,d.medical?.[f.name]||'')),async data=>{
+ await api('medical/'+d.id,'PUT',Object.fromEntries(medicalFields.map(f=>[f.name,data[f.name].trim().toUpperCase()])));
+ if(d.onlyMedical)await openMedical(d.id);else await openD(d.id)
+ });
+ medicalFields.forEach((f,i)=>{
+ const input=$('#editor').elements[f.name],container=input.closest('label');
+ container.style.gridColumn='1/-1';
+ if(i%3===0){const heading=document.createElement('h3');heading.textContent=f.group;heading.style.gridColumn='1/-1';container.before(heading)}
+ const wrap=document.createElement('div');wrap.className='medEntry';
+ container.after(wrap);wrap.append(container);
+ const b=document.createElement('button');b.type='button';b.textContent='Сгенерировать';b.setAttribute('aria-label','Сгенерировать · '+f.label+' · '+f.group);
+ input.maxLength=f.prefix.length+f.count*(f.width+1)-1;
+ input.spellcheck=false;input.autocomplete='off';input.placeholder=f.prefix+Array(f.count).fill('X'.repeat(f.width)).join('-');
+ input.oninput=()=>{const p=input.selectionStart;input.value=input.value.toUpperCase();input.setSelectionRange(p,p)};
+ input.pattern=f.pattern;
+ b.onclick=()=>{
+ const char=()=>f.alphabet[Math.floor(Math.random()*f.alphabet.length)];
+ input.value=f.prefix+Array.from({length:f.count},()=>Array.from({length:f.width},char).join('')).join('-');
+ input.dispatchEvent(new Event('input',{bubbles:true}))
+ };
+ wrap.append(b)
+ })
+}
+
+async function openMedical(id){
+ const data=await api('medical/'+id);
+ if(tab!=='staff')return;
+ const d={id,medical:data.medical,onlyMedical:true,canChangeMedical:true};
+ detail={dossier:d};
+ $('#main').innerHTML=head('Личный состав','Только медицинские данные',btn('Назад','back'))+'<div style="max-width:640px;margin:auto">'+medicalPanel(d)+'</div>'
+}
+function privateMedicalCard(d){
+ return '<button class="record miniAgent" data-act="medicalOpen" data-id="'+esc(d.id)+'"><strong>'+esc(d.callsign||'Без позывного')+'</strong><small>Только медицинские данные</small></button>'
+}
 function dossierPanel(d){
  const subject=d.kind==='subject',photos=Number(d.photoCount)||0;
  const fields=[
@@ -2393,7 +2453,7 @@ function dossierPanel(d){
  '<footer>Обновлено · '+esc(fmt(d.updated_at))+'</footer></div></section>'
 }
 
-async function openD(id){closeGallery();$('#reportView')?.close();const z=await api('dossiers/'+id);tagCatalog=ownStaffOnly()?[]:await api('tags');detail=z;const d=z.dossier;$('#main').innerHTML=head(d.kind==='subject'?'Досье объекта':'Личное дело',d.kind==='staff'?(d.creatorAlias?'Автор дела · '+esc(d.creatorAlias):''):'№ '+esc(d.id.slice(0,8).toUpperCase()),btn('Назад','back')+((d.kind==='staff'?d.canEditStaff:archiveLevel()>=3)?btn('Редактировать','edit',id,'primary'):'')+(archiveLevel()>=4?btn('Удалить','delete',id,'danger'):''))+(d.kind==='staff'?'<div class="detail staffDetail">'+dossierPanel(d)+'</div>':'<div class="detail">'+dossierPanel(d)+'<section class="panel"><div class="sectionhead"><h2>'+(d.kind==='staff'?'Прилагаемая документация':'Материалы дела')+'</h2>'+(archiveLevel()>=3?btn('+ Добавить','reportNew',id,'primary'):'')+'</div>'+(!z.reports.length?(d.kind==='staff'?empty('Документов нет','Добавьте медкарту, рапорт об инциденте или заметку.'):empty('Материалов нет','Добавьте протокол допроса, рапорт, улику или заметку.')):reportCards(z.reports))+'</section></div>');observeImages($('#main'));}
+async function openD(id){closeGallery();$('#reportView')?.close();const z=await api('dossiers/'+id);tagCatalog=ownStaffOnly()?[]:await api('tags');detail=z;const d=z.dossier;$('#main').innerHTML=head(d.kind==='subject'?'Досье объекта':'Личное дело',d.kind==='staff'?(d.creatorAlias?'Автор дела · '+esc(d.creatorAlias):''):'№ '+esc(d.id.slice(0,8).toUpperCase()),btn('Назад','back')+((d.kind==='staff'?d.canEditStaff:archiveLevel()>=3)?btn('Редактировать','edit',id,'primary'):'')+(archiveLevel()>=4?btn('Удалить','delete',id,'danger'):''))+(d.kind==='staff'?'<div class="detail staffDetail">'+dossierPanel(d)+medicalPanel(d)+'</div>':'<div class="detail">'+dossierPanel(d)+'<section class="panel"><div class="sectionhead"><h2>'+(d.kind==='staff'?'Прилагаемая документация':'Материалы дела')+'</h2>'+(archiveLevel()>=3?btn('+ Добавить','reportNew',id,'primary'):'')+'</div>'+(!z.reports.length?(d.kind==='staff'?empty('Документов нет','Добавьте медкарту, рапорт об инциденте или заметку.'):empty('Материалов нет','Добавьте протокол допроса, рапорт, улику или заметку.')):reportCards(z.reports))+'</section></div>');observeImages($('#main'));}
  const profileInfo=[['birthDate','Дата рождения','date'],['age','Возраст','number'],['rpId','ID'],['birthPlace','Место рождения'],['residence','Место проживания'],['phone','Номер телефона','tel'],['occupation','Профессия']];
 const archiveToday=()=>new Date().toISOString().slice(0,10);
 function yearsAt(birth,today=archiveToday()){
@@ -2483,7 +2543,7 @@ async function lessonForm(l={}){await photoForm({...l,kind:'lesson'},l.id?'Из�
  case 'channelPage':await showChannel(board,thread,Number(id));break;
  case 'newTopic':await compose(null);break;
  case 'respond':await compose(id);break;
- case 'back':await render(tab);break;case 'new':await dossierForm();break;case 'open':await openD(id);break;case 'edit':await dossierForm(detail.dossier);break;case 'delete':if(confirm('Удалить дело и его материалы?')){await api('dossiers/'+id,'DELETE');await render(tab)}break;case 'reportNew':await reportForm(detail.dossier);break;case 'reportOpen':openReport(id);break;case 'reportEdit':$('#reportView')?.close();await reportForm(detail.dossier,detail.reports.find(r=>r.id===id));break;case 'reportDelete':if(confirm('Удалить этот материал?')){let did=detail.dossier.id;await api('reports/'+id,'DELETE');await openD(did)}break;case 'lessonPhoto':if(detail?.photos?.[Number(id)])openImages(detail.photos,Number(id),detail.id,detail.updated_at);break;case 'coursePrivacy':{
+ case 'back':await render(tab);break;case 'new':await dossierForm();break;case 'medicalOpen':await openMedical(id);break;case 'medicalEdit':medicalEditor(detail.dossier);break;case 'open':await openD(id);break;case 'edit':await dossierForm(detail.dossier);break;case 'delete':if(confirm('Удалить дело и его материалы?')){await api('dossiers/'+id,'DELETE');await render(tab)}break;case 'reportNew':await reportForm(detail.dossier);break;case 'reportOpen':openReport(id);break;case 'reportEdit':$('#reportView')?.close();await reportForm(detail.dossier,detail.reports.find(r=>r.id===id));break;case 'reportDelete':if(confirm('Удалить этот материал?')){let did=detail.dossier.id;await api('reports/'+id,'DELETE');await openD(did)}break;case 'lessonPhoto':if(detail?.photos?.[Number(id)])openImages(detail.photos,Number(id),detail.id,detail.updated_at);break;case 'coursePrivacy':{
  const name=course,hidden=privateCourses.includes(name);
  form('Видимость · '+name,trainingField({admin_only:hidden}),async v=>{
  if(hidden&&!v.adminOnly&&!confirm('Открыть группу? Все лекции без собственной отметки станут доступны по уровню допуска.'))throw Error('Изменение отменено');
