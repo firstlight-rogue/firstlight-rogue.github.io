@@ -792,7 +792,7 @@ label.field>span:first-child{min-height:var(--row-label,1.55em);line-height:1.55
 label.field>input:not([type=checkbox],[type=radio],[type=file],[type=range],[type=color],[type=hidden]),label.field>select{height:3em;box-sizing:border-box;min-width:0;max-width:100%;padding-block:.55em;line-height:1.4;margin-block:0}
 .field .discordHint{margin-block:0;line-height:1.45}
 
-html body .unitTabs button[data-id=canid][data-act=switchUnit]{--base:#050506;--edge:#727984;background:linear-gradient(145deg,#191a1e,#030304 78%)!important;color:white!important;border:1px solid var(--edge)!important}
+html body .unitTabs button[data-id=canid][data-act=switchUnit]{--base:#4931a4;--edge:#9586fa;background:linear-gradient(145deg,#6043c9,#392482 78%)!important;color:white!important;border:1px solid var(--edge)!important}
 html body .unitTabs button[data-id=canid]:is(:hover,.active,[aria-pressed=true]){box-shadow:inset 0 0 0 1px #e6ecf7,0 2px 8px #0003!important}
 
 html[data-tone] #shell .miniAgent:not(.objectMini) .miniWho>span{
@@ -823,7 +823,8 @@ html[data-tone] #shell .miniAgent:not(.objectMini) .miniWho>span{
 #formFields label.field:has(input:is([name=adminOnly],[name=soloAccess])),.adminOption{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:12px 15px;border:1px solid var(--line);border-radius:11px;background:var(--ui-raised);color:var(--fg);cursor:pointer}
 #formFields input:is([name=adminOnly],[name=soloAccess]),.adminOption input{order:-1;flex:none;width:21px;height:21px;margin:0;accent-color:var(--ui-hot)}
 
-.callBadge[data-dept=canid]{--base:#050506;--edge:#727984}
+.callBadge[data-dept=meridian],.unitTabs button[data-id=meridian]{--base:#80430f;--edge:#e6a14a}
+.callBadge[data-dept=canid]{--base:#4931a4;--edge:#9586fa}
 #shell .fileAlias .callBadge,html[data-tone] #shell .miniAgent:not(.objectMini) .miniWho>span.callBadge,#shell .miniWho .callBadge{
  background:linear-gradient(130deg,#ffffff0a,transparent),var(--base)!important;color:white!important;border:1px solid var(--edge)!important;border-radius:7px;padding:1px 7px;font-weight:700;max-width:100%;width:fit-content
 }
@@ -877,7 +878,8 @@ html body .richInk,html body .richInk :is(strong,em,u,s,a){color:var(--ink)!impo
  alpha:['Альфа','Разведка, городские события и госструктуры в РП'],
  vector:['Вектор','Ударная группа и операторы в форме'],
  horizon:['Горизонт','Учёные, исследования и разработки'],
- canid:['Канид','']
+ canid:['Канид',''],
+ meridian:['Меридиан','']
 };
 const unitName=k=>k==='firstlight'?'Первый свет':divisions[k][0];
 const visibleUnits=()=>{
@@ -2234,7 +2236,7 @@ function miniTagRow(tags){
 }
 function callBadge(d){
  const ids=JSON.parse(d.staffUnits||'[]')
- const unit=['alpha','vector','horizon','canid'].find(k=>ids.includes(k))||['alpha','vector','horizon'].find(k=>d.directionUnits?.includes(k))
+ const unit=['alpha','vector','horizon','canid','meridian'].find(k=>ids.includes(k))||['alpha','vector','horizon'].find(k=>d.directionUnits?.includes(k))
  return unit?'<span class="callBadge" data-dept="'+unit+'">'+esc(d.callsign)+'</span>':'<span>'+esc(d.callsign)+'</span>'
 }
 function miniProfile(d){
@@ -2271,7 +2273,7 @@ function staffFields(d){
  if(!type)return;
  const wrap=document.createElement('fieldset');wrap.className='staffUnits';
  const ids=JSON.parse(d.staffUnits||'[]');
- wrap.innerHTML='<legend>Отделы сотрудника</legend><div>'+Object.entries(divisions).filter(([k])=>k!=='canid'||me.owner||me.admin||myUnits().includes(k)).map(([k,[name]])=>'<label><input type="checkbox" name="unit_'+k+'" '+(ids.includes(k)?'checked':'')+'>'+name+'</label>').join('')+'</div><small>Можно выбрать несколько отделов. Это сведения досье. Доступ к каналам назначается отдельно в разделе «Допуски и персонал».</small>';
+ wrap.innerHTML='<legend>Отделы сотрудника</legend><div>'+Object.entries(divisions).filter(([k])=>!['canid','meridian'].includes(k)||me.owner||me.admin||myUnits().includes(k)).map(([k,[name]])=>'<label><input type="checkbox" name="unit_'+k+'" '+(ids.includes(k)?'checked':'')+'>'+name+'</label>').join('')+'</div><small>Можно выбрать несколько отделов. Это сведения досье. Доступ к каналам назначается отдельно в разделе «Допуски и персонал».</small>';
  type.parentElement.after(wrap);
  const line=document.createElement('div');
  line.style.gridColumn='1/-1';
